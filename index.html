@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101210">
+<title>FITNEX</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#101210;
+color:white;
+font-family:Arial,sans-serif;
+padding-bottom:100px;
+}
+header{
+padding:22px;
+font-size:34px;
+font-weight:900;
+font-style:italic;
+}
+.accent{color:#b7fa32}
+main{
+max-width:650px;
+margin:auto;
+padding:16px;
+}
+.card{
+background:#202420;
+padding:20px;
+border-radius:18px;
+margin-bottom:16px;
+}
+h1{font-size:28px}
+h2{font-size:21px}
+p{line-height:1.5}
+.muted{color:#aaa}
+button{
+background:#b7fa32;
+color:#101210;
+border:none;
+padding:14px;
+border-radius:12px;
+font-weight:bold;
+font-size:15px;
+cursor:pointer;
+margin:3px 0;
+}
+input{
+width:100%;
+background:#303530;
+color:white;
+border:1px solid #555;
+padding:14px;
+border-radius:10px;
+margin:8px 0;
+font-size:16px;
+}
+nav{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+display:flex;
+background:#191c19;
+border-top:1px solid #333;
+padding:10px 4px;
+}
+nav button{
+flex:1;
+background:transparent;
+color:#aaa;
+font-size:11px;
+padding:8px 2px;
+}
+nav button.active{color:#b7fa32}
+nav b{
+display:block;
+font-size:23px;
+margin-bottom:5px;
+}
+.page{display:none}
+.page.active{display:block}
+.number{
+font-size:32px;
+font-weight:bold;
+color:#b7fa32;
+}
+</style>
+</head>
+
+<body>
+
+<header>FIT<span class="accent">NEX</span></header>
+
+<main>
+
+<section id="home" class="page active">
+<p class="muted">TRAIN. TRACK. EVOLVE.</p>
+<h1>Supera i tuoi limiti.</h1>
+
+<div class="card">
+<p class="muted">IL TUO PERCORSO FITNESS</p>
+<h2>Pronto ad allenarti?</h2>
+<p>Costruisci la versione migliore di te.</p>
+<button onclick="showPage('workout')">
+Vai agli allenamenti
+</button>
+</div>
+
+<div class="card">
+<h2>Idratazione</h2>
+<p class="number" id="water">0.00 L</p>
+<button onclick="addWater(0.25)">+ 250 ml</button>
+<button onclick="addWater(-0.25)">- 250 ml</button>
+</div>
+
+<div class="card">
+<h2>I tuoi obiettivi</h2>
+<p>Allenamento, alimentazione e costanza.</p>
+</div>
+</section>
+
+<section id="workout" class="page">
+<h1>Allenamenti</h1>
+
+<div class="card">
+<h2>Diario allenamento</h2>
+<input id="exercise" placeholder="Nome esercizio">
+<input id="sets" type="number" min="1" placeholder="Serie">
+<input id="reps" type="number" min="1" placeholder="Ripetizioni">
+<input id="load" type="number" min="0" step="0.5" placeholder="Peso in kg">
+<button onclick="saveWorkout()">Salva esercizio</button>
+<div id="workoutList"></div>
+</div>
+
+<div class="card">
+<h2>Timer di recupero</h2>
+<p class="number" id="timer">01:00</p>
+<button onclick="startTimer(30)">30 sec</button>
+<button onclick="startTimer(60)">60 sec</button>
+<button onclick="startTimer(90)">90 sec</button>
+<button onclick="startTimer(120)">120 sec</button>
+<button onclick="stopTimer()">Stop</button>
+</div>
+</section>
+
+<section id="food" class="page">
+<h1>Alimentazione</h1>
+<div class="card">
+<h2>Diario alimentare</h2>
+<p class="number" id="totalCalories">0 kcal</p>
+<input id="meal" placeholder="Alimento o pasto">
+<input id="calories" type="number" min="0" placeholder="Calorie">
+<button onclick="saveMeal()">Aggiungi pasto</button>
+<div id="mealList"></div>
+</div>
+</section>
+
+<section id="progress" class="page">
+<h1>Progressi</h1>
+<div class="card">
+<h2>Peso corporeo</h2>
+<input id="weight" type="number" min="1" step="0.1" placeholder="Peso in kg">
+<button onclick="saveWeight()">Registra peso</button>
+<div id="weightList"></div>
+</div>
+</section>
+
+<section id="coach" class="page">
+<h1>FITNEX Coach</h1>
+<div class="card">
+<h2>Il tuo trainer virtuale</h2>
+<p id="advice">La costanza è la chiave del progresso.</p>
+<button onclick="newAdvice()">Nuovo consiglio</button>
+</div>
+<p class="muted">
+Suggerimenti generali, non sostitutivi del parere di professionisti qualificati.
+</p>
+</section>
+
+</main>
+
+<nav>
+<button data-page="home" class="active" onclick="showPage('home')">
+<b>⌂</b>Home
+</button>
+<button data-page="workout" onclick="showPage('workout')">
+<b>💪</b>Workout
+</button>
+<button data-page="food" onclick="showPage('food')">
+<b>🍎</b>Food
+</button>
+<button data-page="progress" onclick="showPage('progress')">
+<b>📈</b>Progressi
+</button>
+<button data-page="coach" onclick="showPage('coach')">
+<b>🤖</b>Coach
+</button>
+</nav>
+
+<script>
+
+const get = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString('it-IT');
+
+function showPage(id){
+document.querySelectorAll('.page').forEach(p =>
+p.classList.toggle('active',p.id===id));
+document.querySelectorAll('nav button').forEach(b =>
+b.classList.toggle('active',b.dataset.page===id));
+render();
+window.scrollTo(0,0);
+}
+
+function read(key,fallback){
+try{
+return JSON.parse(localStorage.getItem(key)) ?? fallback;
+}catch{
+return fallback;
+}
+}
+
+function store(key,value){
+try{
+localStorage.setItem(key,JSON.stringify(value));
+return true;
+}catch{
+alert('Impossibile salvare i dati.');
+return false;
+}
+}
+
+let water=read('fitnex_water',{date:today(),value:0});
+let workouts=read('fitnex_workouts',[]);
+let meals=read('fitnex_meals',[]);
+let weights=read('fitnex_weights',[]);
+
+function updateWater(){
+if(water.date!==today()){
+water={date:today(),value:0};
+}
+get('water').textContent=water.value.toFixed(2)+' L';
+}
+
+function addWater(amount){
+updateWater();
+const next={
+date:today(),
+value:Math.max(0,water.value+amount)
+};
+if(store('fitnex_water',next))water=next;
+updateWater();
+}
+
+function renderList(id,items){
+const box=get(id);
+box.replaceChildren();
+items.forEach(item=>{
+const p=document.createElement('p');
+p.textContent=item;
+box.appendChild(p);
+});
+}
+
+function saveWorkout(){
+const name=get('exercise').value.trim();
+const sets=Number(get('sets').value);
+const reps=Number(get('reps').value);
+const load=Number(get('load').value);
+
+if(!name || !Number.isInteger(sets) || sets<1 ||
+!Number.isInteger(reps) || reps<1 ||
+!Number.isFinite(load) || load<0){
+return alert('Controlla i dati inseriti.');
+}
+
+const next=[...workouts,{
+name,sets,reps,load,date:today()
+}];
+
+if(store('fitnex_workouts',next)){
+workouts=next;
+['exercise','sets','reps','load'].forEach(id=>get(id).value='');
+render();
+}
+}
+
+function saveMeal(){
+const name=get('meal').value.trim();
+const calories=Number(get('calories').value);
+
+if(!name || get('calories').value==='' ||
+!Number.isFinite(calories) || calories<0){
+return alert('Inserisci alimento e calorie valide.');
+}
+
+const next=[...meals,{name,calories,date:today()}];
+
+if(store('fitnex_meals',next)){
+meals=next;
+get('meal').value='';
+get('calories').value='';
+render();
+}
+}
+
+function saveWeight(){
+const weight=Number(get('weight').value);
+
+if(!Number.isFinite(weight) || weight<=0){
+return alert('Inserisci un peso valido.');
+}
+
+const next=[...weights,{weight,date:today()}];
+
+if(store('fitnex_weights',next)){
+weights=next;
+get('weight').value='';
+render();
+}
+}
+
+function render(){
+updateWater();
+
+renderList('workoutList',workouts.map(w=>
+`${w.date} - ${w.name}: ${w.sets} x ${w.reps}, ${w.load} kg`
+).reverse());
+
+const dailyMeals=meals.filter(m=>m.date===today());
+
+renderList('mealList',dailyMeals.map(m=>
+`${m.name}: ${m.calories} kcal`
+).reverse());
+
+get('totalCalories').textContent=
+dailyMeals.reduce((sum,m)=>sum+m.calories,0)+' kcal';
+
+renderList('weightList',weights.map(w=>
+`${w.date} - ${w.weight} kg`
+).reverse());
+}
+
+let countdown=null;
+
+function startTimer(seconds){
+clearInterval(countdown);
+const end=Date.now()+seconds*1000;
+
+function tick(){
+const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));
+const minutes=String(Math.floor(remaining/60)).padStart(2,'0');
+const secs=String(remaining%60).padStart(2,'0');
+get('timer').textContent=minutes+':'+secs;
+
+if(remaining===0){
+clearInterval(countdown);
+countdown=null;
+get('timer').textContent='Finito!';
+}
+}
+
+countdown=setInterval(tick,250);
+tick();
+}
+
+function stopTimer(){
+clearInterval(countdown);
+countdown=null;
+get('timer').textContent='00:00';
+}
+
+const tips=[
+'Dai priorità alla tecnica degli esercizi.',
+'Aumenta gradualmente la difficoltà.',
+'Ricordati di recuperare tra gli allenamenti.',
+'Mantieni una buona idratazione.',
+'Programma obiettivi realistici.',
+'Non trascurare il sonno e il riposo.',
+'Ascolta il tuo corpo e non allenarti attraverso il dolore.'
+];
+
+let tipIndex=0;
+
+function newAdvice(){
+get('advice').textContent=tips[tipIndex];
+tipIndex=(tipIndex+1)%tips.length;
+}
+
+render();
+
+</script>
+</body>
+</html>
