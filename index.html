@@ -3,395 +3,729 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101210">
-<title>FITNEX</title>
+<link rel="manifest" href="manifest.json">
+<title>FITNEX 0.2</title>
 
 <style>
 *{box-sizing:border-box}
 body{
 margin:0;
 background:#101210;
-color:white;
-font-family:Arial,sans-serif;
+color:#fff;
+font:16px system-ui;
 padding-bottom:100px;
 }
+header,main{
+max-width:720px;
+margin:auto;
+padding:20px;
+}
 header{
-padding:22px;
 font-size:34px;
 font-weight:900;
 font-style:italic;
 }
-.accent{color:#b7fa32}
-main{
-max-width:650px;
-margin:auto;
-padding:16px;
+b,strong,h2{color:#b7fa32}
+small,p{line-height:1.6}
+small{color:#bbb}
+section{display:none}
+section.on{
+display:block;
+animation:appear .25s ease;
+}
+@keyframes appear{
+from{opacity:0;transform:translateY(5px)}
+to{opacity:1;transform:translateY(0)}
 }
 .card{
-background:#202420;
+background:linear-gradient(145deg,#242a22,#191d19);
+border:1px solid #343b30;
+border-radius:22px;
 padding:20px;
-border-radius:18px;
-margin-bottom:16px;
+margin:14px 0;
+box-shadow:0 8px 24px #0003;
 }
-h1{font-size:28px}
-h2{font-size:21px}
-p{line-height:1.5}
-.muted{color:#aaa}
+button,input,select{
+font:inherit;
+border-radius:12px;
+padding:12px;
+margin:5px 0;
+}
 button{
 background:#b7fa32;
 color:#101210;
-border:none;
-padding:14px;
-border-radius:12px;
-font-weight:bold;
-font-size:15px;
+border:0;
+font-weight:700;
 cursor:pointer;
-margin:3px 0;
 }
-input{
-width:100%;
+button:active{transform:scale(.97)}
+input,select{
 background:#303530;
 color:white;
-border:1px solid #555;
-padding:14px;
-border-radius:10px;
-margin:8px 0;
-font-size:16px;
+border:1px solid #666;
+width:100%;
 }
 nav{
 position:fixed;
 bottom:0;
 left:0;
+background:#191c19;
 width:100%;
 display:flex;
-background:#191c19;
-border-top:1px solid #333;
-padding:10px 4px;
+overflow:auto;
+padding:8px;
+gap:4px;
+border-top:1px solid #343b30;
 }
 nav button{
-flex:1;
 background:transparent;
 color:#aaa;
+flex:1;
 font-size:11px;
-padding:8px 2px;
+padding:10px 4px;
 }
 nav button.active{color:#b7fa32}
-nav b{
+nav span{
 display:block;
-font-size:23px;
+font-size:22px;
 margin-bottom:5px;
 }
-.page{display:none}
-.page.active{display:block}
+label{display:block;margin-top:8px}
+svg{width:100%}
+.entry{
+border-bottom:1px solid #444;
+padding:10px 0;
+}
+h1{font-size:30px}
+button:focus-visible{outline:3px solid white}
+.hero{
+background:linear-gradient(135deg,#35491c,#1c2615);
+}
 .number{
-font-size:32px;
-font-weight:bold;
+font-size:34px;
+font-weight:800;
 color:#b7fa32;
+}
+.version{
+font-size:12px;
+font-style:normal;
+color:#aaa;
 }
 </style>
 </head>
 
 <body>
 
-<header>FIT<span class="accent">NEX</span></header>
+<header>
+FIT<b>NEX</b>
+<span class="version">0.2</span>
+</header>
 
 <main>
 
-<section id="home" class="page active">
-<p class="muted">TRAIN. TRACK. EVOLVE.</p>
-<h1>Supera i tuoi limiti.</h1>
+<section id="home" class="on">
+<small>TRAIN. TRACK. EVOLVE.</small>
+<h1 id="welcome">Il tuo percorso fitness</h1>
 
-<div class="card">
-<p class="muted">IL TUO PERCORSO FITNESS</p>
-<h2>Pronto ad allenarti?</h2>
-<p>Costruisci la versione migliore di te.</p>
-<button onclick="showPage('workout')">
-Vai agli allenamenti
+<div class="card hero">
+<small>IL TUO ALLENAMENTO</small>
+<h2>Supera i tuoi limiti.</h2>
+<p id="summary"></p>
+<button onclick="go('workout')">
+Inizia allenamento
 </button>
 </div>
 
 <div class="card">
-<h2>Idratazione</h2>
-<p class="number" id="water">0.00 L</p>
-<button onclick="addWater(0.25)">+ 250 ml</button>
-<button onclick="addWater(-0.25)">- 250 ml</button>
+<h2>💧 Idratazione</h2>
+<div class="number" id="waterText"></div>
+<button onclick="waterAdd(.25)">+250 ml</button>
+<button onclick="waterAdd(-.25)">−250 ml</button>
 </div>
 
 <div class="card">
-<h2>I tuoi obiettivi</h2>
-<p>Allenamento, alimentazione e costanza.</p>
+<h2>👤 Profilo atleta</h2>
+<p>Personalizza il tuo percorso fitness.</p>
+<button onclick="go('profile')">
+Configura profilo
+</button>
 </div>
 </section>
 
-<section id="workout" class="page">
+<section id="profile">
+<h1>Profilo atleta</h1>
+
+<form class="card" id="pf">
+
+<label>Nome
+<input name="name" maxlength="60" required>
+</label>
+
+<label>Età (solo adulti)
+<input name="age" type="number" min="18" max="100" required>
+</label>
+
+<label>Altezza cm
+<input name="height" type="number" min="100" max="250" required>
+</label>
+
+<label>Peso kg
+<input name="weight" type="number" min="30" max="350" step=".1" required>
+</label>
+
+<label>Parametro formula metabolica
+<select name="sex">
+<option value="f">Femminile</option>
+<option value="m">Maschile</option>
+</select>
+</label>
+
+<label>Attività fisica
+<select name="activity">
+<option value="1.2">Sedentaria</option>
+<option value="1.375">Leggera</option>
+<option value="1.55">Moderata</option>
+<option value="1.725">Elevata</option>
+</select>
+</label>
+
+<label>Obiettivo
+<select name="goal">
+<option>Benessere</option>
+<option>Forza</option>
+<option>Massa muscolare</option>
+</select>
+</label>
+
+<label>Esperienza
+<select name="level">
+<option>Principiante</option>
+<option>Intermedio</option>
+</select>
+</label>
+
+<label>Attrezzatura
+<select name="equipment">
+<option>Corpo libero</option>
+<option>Palestra</option>
+</select>
+</label>
+
+<button>Salva profilo</button>
+</form>
+
+<small>
+Dati salvati sul dispositivo.
+Applicazione destinata agli adulti.
+Non adatta a prescrizioni cliniche.
+</small>
+</section>
+
+<section id="workout">
 <h1>Allenamenti</h1>
 
 <div class="card">
-<h2>Diario allenamento</h2>
-<input id="exercise" placeholder="Nome esercizio">
-<input id="sets" type="number" min="1" placeholder="Serie">
-<input id="reps" type="number" min="1" placeholder="Ripetizioni">
-<input id="load" type="number" min="0" step="0.5" placeholder="Peso in kg">
-<button onclick="saveWorkout()">Salva esercizio</button>
-<div id="workoutList"></div>
+<h2>💪 Scheda personalizzata</h2>
+<button onclick="plan()">Genera scheda</button>
+<div id="planText"></div>
 </div>
 
 <div class="card">
-<h2>Timer di recupero</h2>
-<p class="number" id="timer">01:00</p>
-<button onclick="startTimer(30)">30 sec</button>
-<button onclick="startTimer(60)">60 sec</button>
-<button onclick="startTimer(90)">90 sec</button>
-<button onclick="startTimer(120)">120 sec</button>
+<h2>Libreria esercizi</h2>
+<input id="search" placeholder="Cerca esercizio" oninput="library()">
+<div id="libraryText"></div>
+</div>
+
+<form id="wf" class="card">
+<h2>Diario allenamento</h2>
+<input name="name" placeholder="Esercizio" required>
+<input name="sets" type="number" min="1" max="30" placeholder="Serie" required>
+<input name="reps" type="number" min="1" max="200" placeholder="Ripetizioni" required>
+<input name="load" type="number" min="0" step=".1" placeholder="Kg (0 a corpo libero)" required>
+<button>Salva esercizio</button>
+<div id="workoutsText"></div>
+</form>
+
+<div class="card">
+<h2>⏱ Timer recupero</h2>
+<div class="number" id="timer">00:00</div>
+<button onclick="start(30)">30 s</button>
+<button onclick="start(60)">60 s</button>
+<button onclick="start(90)">90 s</button>
+<button onclick="start(120)">120 s</button>
 <button onclick="stopTimer()">Stop</button>
 </div>
 </section>
 
-<section id="food" class="page">
+<section id="food">
 <h1>Alimentazione</h1>
+
 <div class="card">
-<h2>Diario alimentare</h2>
-<p class="number" id="totalCalories">0 kcal</p>
-<input id="meal" placeholder="Alimento o pasto">
-<input id="calories" type="number" min="0" placeholder="Calorie">
-<button onclick="saveMeal()">Aggiungi pasto</button>
-<div id="mealList"></div>
+<h2>Fabbisogno stimato</h2>
+<p id="target"></p>
+<small>
+Stima di mantenimento per adulti sani,
+non prescrizione alimentare.
+Non usare in gravidanza, disturbi alimentari
+o condizioni cliniche senza un professionista.
+</small>
 </div>
+
+<form id="ff" class="card">
+<h2>🍎 Diario alimentare</h2>
+<p class="number" id="totals" style="font-size:22px"></p>
+
+<input name="name" placeholder="Nome alimento o pasto" required>
+<input name="calories" type="number" min="0" step="1" placeholder="Calorie kcal" required>
+<input name="protein" type="number" min="0" step=".1" placeholder="Proteine g" required>
+<input name="carbs" type="number" min="0" step=".1" placeholder="Carboidrati g" required>
+<input name="fat" type="number" min="0" step=".1" placeholder="Grassi g" required>
+
+<button>Aggiungi pasto</button>
+<div id="mealsText"></div>
+</form>
 </section>
 
-<section id="progress" class="page">
-<h1>Progressi</h1>
-<div class="card">
-<h2>Peso corporeo</h2>
-<input id="weight" type="number" min="1" step="0.1" placeholder="Peso in kg">
-<button onclick="saveWeight()">Registra peso</button>
-<div id="weightList"></div>
-</div>
+<section id="progress">
+<h1>I tuoi progressi</h1>
+
+<form id="bf" class="card">
+<h2>📈 Peso corporeo</h2>
+<input name="weight" type="number" min="30" max="350" step=".1" placeholder="Peso kg" required>
+<button>Registra peso</button>
+<div id="graph"></div>
+<div id="weightsText"></div>
+</form>
 </section>
 
-<section id="coach" class="page">
+<section id="calendar">
+<h1>Calendario</h1>
+
+<form id="cf" class="card">
+<h2>📅 Programma allenamento</h2>
+<label>Data
+<input name="date" type="date" required>
+</label>
+<input name="name" placeholder="Allenamento previsto" required>
+<button>Programma</button>
+<div id="calendarText"></div>
+</form>
+</section>
+
+<section id="coach">
 <h1>FITNEX Coach</h1>
-<div class="card">
-<h2>Il tuo trainer virtuale</h2>
-<p id="advice">La costanza è la chiave del progresso.</p>
-<button onclick="newAdvice()">Nuovo consiglio</button>
+
+<div class="card hero">
+<h2>🤖 Il tuo trainer virtuale</h2>
+<p id="coachText"></p>
+<button onclick="coach()">Aggiorna consiglio</button>
 </div>
-<p class="muted">
-Suggerimenti generali, non sostitutivi del parere di professionisti qualificati.
+
+<small>
+Coach automatico basato su regole.
+Non sostituisce un professionista.
+Interrompi gli esercizi se provi dolore.
+</small>
+
+<div class="card">
+<h2>Privacy</h2>
+<p>
+I dati restano nel browser.
+Nessun account o invio a un database.
+Il servizio di hosting può trattare
+dati tecnici di accesso.
 </p>
+<button onclick="deleteData()">
+Cancella dati locali
+</button>
+</div>
 </section>
 
 </main>
 
-<nav>
-<button data-page="home" class="active" onclick="showPage('home')">
-<b>⌂</b>Home
-</button>
-<button data-page="workout" onclick="showPage('workout')">
-<b>💪</b>Workout
-</button>
-<button data-page="food" onclick="showPage('food')">
-<b>🍎</b>Food
-</button>
-<button data-page="progress" onclick="showPage('progress')">
-<b>📈</b>Progressi
-</button>
-<button data-page="coach" onclick="showPage('coach')">
-<b>🤖</b>Coach
-</button>
-</nav>
+<nav id="nav"></nav>
 
 <script>
 
-const get = id => document.getElementById(id);
-const today = () => new Date().toLocaleDateString('it-IT');
+const q=id=>document.getElementById(id);
+const day=()=>new Date().toLocaleDateString('it-IT');
 
-function showPage(id){
-document.querySelectorAll('.page').forEach(p =>
-p.classList.toggle('active',p.id===id));
-document.querySelectorAll('nav button').forEach(b =>
-b.classList.toggle('active',b.dataset.page===id));
-render();
-window.scrollTo(0,0);
-}
-
-function read(key,fallback){
+function read(k,d){
 try{
-return JSON.parse(localStorage.getItem(key)) ?? fallback;
+return JSON.parse(localStorage.getItem('fitnex_'+k))??d;
 }catch{
-return fallback;
+return d;
 }
 }
 
-function store(key,value){
+function save(k,v){
 try{
-localStorage.setItem(key,JSON.stringify(value));
+localStorage.setItem('fitnex_'+k,JSON.stringify(v));
 return true;
 }catch{
-alert('Impossibile salvare i dati.');
+alert('Salvataggio non riuscito');
 return false;
 }
 }
 
-let water=read('fitnex_water',{date:today(),value:0});
-let workouts=read('fitnex_workouts',[]);
-let meals=read('fitnex_meals',[]);
-let weights=read('fitnex_weights',[]);
+let profile=read('profile',{});
+let water=read('water',{});
+let workouts=read('workouts',[]);
+let meals=read('meals',[]);
+let weights=read('weights',[]);
+let calendar=read('calendar',[]);
+let clock;
 
-function updateWater(){
-if(water.date!==today()){
-water={date:today(),value:0};
-}
-get('water').textContent=water.value.toFixed(2)+' L';
-}
+function go(id){
+document.querySelectorAll('section').forEach(s=>
+s.classList.toggle('on',s.id===id));
 
-function addWater(amount){
-updateWater();
-const next={
-date:today(),
-value:Math.max(0,water.value+amount)
-};
-if(store('fitnex_water',next))water=next;
-updateWater();
+document.querySelectorAll('nav button').forEach(b=>
+b.classList.toggle('active',b.dataset.page===id));
+
+render();
+window.scrollTo(0,0);
 }
 
-function renderList(id,items){
-const box=get(id);
-box.replaceChildren();
-items.forEach(item=>{
-const p=document.createElement('p');
-p.textContent=item;
-box.appendChild(p);
+const tabs=[
+['home','⌂','Home'],
+['workout','💪','Workout'],
+['food','🍎','Food'],
+['progress','📈','Progressi'],
+['calendar','📅','Agenda'],
+['coach','🤖','Coach']
+];
+
+for(const [id,icon,name] of tabs){
+let b=document.createElement('button');
+b.dataset.page=id;
+b.classList.toggle('active',id==='home');
+let s=document.createElement('span');
+s.textContent=icon;
+b.append(s,document.createTextNode(name));
+b.onclick=()=>go(id);
+q('nav').append(b);
+}
+
+function list(id,arr,format){
+q(id).replaceChildren();
+
+arr.forEach(a=>{
+let p=document.createElement('div');
+p.className='entry';
+p.textContent=format(a);
+q(id).append(p);
 });
 }
 
-function saveWorkout(){
-const name=get('exercise').value.trim();
-const sets=Number(get('sets').value);
-const reps=Number(get('reps').value);
-const load=Number(get('load').value);
+function waterAdd(n){
+let v={
+date:day(),
+value:Math.max(0,(water.date===day()?water.value:0)+n)
+};
 
-if(!name || !Number.isInteger(sets) || sets<1 ||
-!Number.isInteger(reps) || reps<1 ||
-!Number.isFinite(load) || load<0){
-return alert('Controlla i dati inseriti.');
-}
-
-const next=[...workouts,{
-name,sets,reps,load,date:today()
-}];
-
-if(store('fitnex_workouts',next)){
-workouts=next;
-['exercise','sets','reps','load'].forEach(id=>get(id).value='');
+if(save('water',v))water=v;
 render();
 }
+
+const exercises=[
+[
+'Squat a corpo libero',
+'Corpo libero',
+'Gambe',
+'Scendi in modo controllato, ginocchia in linea con i piedi.'
+],
+[
+'Push-up al muro',
+'Corpo libero',
+'Petto',
+'Mantieni il tronco stabile e piega i gomiti.'
+],
+[
+'Ponte glutei',
+'Corpo libero',
+'Glutei',
+'Solleva il bacino senza inarcare la schiena.'
+],
+[
+'Bird dog',
+'Corpo libero',
+'Core',
+'Estendi braccio e gamba opposti lentamente.'
+],
+[
+'Leg press',
+'Palestra',
+'Gambe',
+'Controlla la discesa senza sollevare il bacino.'
+],
+[
+'Chest press',
+'Palestra',
+'Petto',
+'Regola il sedile e spingi senza slancio.'
+],
+[
+'Lat machine',
+'Palestra',
+'Dorso',
+'Tira verso il petto senza oscillare.'
+],
+[
+'Rematore macchina',
+'Palestra',
+'Dorso',
+'Mantieni il tronco stabile.'
+]
+];
+
+function library(){
+list(
+'libraryText',
+exercises.filter(e=>
+e.join(' ').toLowerCase().includes(
+q('search').value.toLowerCase()
+)),
+e=>e.join(' · ')
+);
 }
 
-function saveMeal(){
-const name=get('meal').value.trim();
-const calories=Number(get('calories').value);
+function plan(){
 
-if(!name || get('calories').value==='' ||
-!Number.isFinite(calories) || calories<0){
-return alert('Inserisci alimento e calorie valide.');
+if(!profile.equipment){
+alert('Completa prima il tuo profilo.');
+go('profile');
+return;
 }
 
-const next=[...meals,{name,calories,date:today()}];
+let n=profile.level==='Intermedio'?3:2;
+let r=profile.goal==='Forza'?'6–8':'8–12';
 
-if(store('fitnex_meals',next)){
-meals=next;
-get('meal').value='';
-get('calories').value='';
-render();
-}
-}
+list(
+'planText',
+exercises.filter(e=>e[1]===profile.equipment),
+e=>`${e[0]} — ${n} × ${r}`
+);
 
-function saveWeight(){
-const weight=Number(get('weight').value);
+let p=document.createElement('p');
 
-if(!Number.isFinite(weight) || weight<=0){
-return alert('Inserisci un peso valido.');
-}
+p.textContent=
+'Proposta: 2 giorni non consecutivi alla settimana, carico confortevole e tecnica controllata.';
 
-const next=[...weights,{weight,date:today()}];
-
-if(store('fitnex_weights',next)){
-weights=next;
-get('weight').value='';
-render();
-}
+q('planText').prepend(p);
 }
 
-function render(){
-updateWater();
+function start(s){
+clearInterval(clock);
 
-renderList('workoutList',workouts.map(w=>
-`${w.date} - ${w.name}: ${w.sets} x ${w.reps}, ${w.load} kg`
-).reverse());
-
-const dailyMeals=meals.filter(m=>m.date===today());
-
-renderList('mealList',dailyMeals.map(m=>
-`${m.name}: ${m.calories} kcal`
-).reverse());
-
-get('totalCalories').textContent=
-dailyMeals.reduce((sum,m)=>sum+m.calories,0)+' kcal';
-
-renderList('weightList',weights.map(w=>
-`${w.date} - ${w.weight} kg`
-).reverse());
-}
-
-let countdown=null;
-
-function startTimer(seconds){
-clearInterval(countdown);
-const end=Date.now()+seconds*1000;
+let end=Date.now()+s*1000;
 
 function tick(){
-const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));
-const minutes=String(Math.floor(remaining/60)).padStart(2,'0');
-const secs=String(remaining%60).padStart(2,'0');
-get('timer').textContent=minutes+':'+secs;
+let t=Math.max(0,Math.ceil((end-Date.now())/1000));
 
-if(remaining===0){
-clearInterval(countdown);
-countdown=null;
-get('timer').textContent='Finito!';
-}
+q('timer').textContent=t?
+`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`:
+'Finito!';
+
+if(!t)clearInterval(clock);
 }
 
-countdown=setInterval(tick,250);
+clock=setInterval(tick,250);
 tick();
 }
 
 function stopTimer(){
-clearInterval(countdown);
-countdown=null;
-get('timer').textContent='00:00';
+clearInterval(clock);
+q('timer').textContent='00:00';
 }
 
-const tips=[
-'Dai priorità alla tecnica degli esercizi.',
-'Aumenta gradualmente la difficoltà.',
-'Ricordati di recuperare tra gli allenamenti.',
-'Mantieni una buona idratazione.',
-'Programma obiettivi realistici.',
-'Non trascurare il sonno e il riposo.',
-'Ascolta il tuo corpo e non allenarti attraverso il dolore.'
-];
+function coach(){
 
-let tipIndex=0;
-
-function newAdvice(){
-get('advice').textContent=tips[tipIndex];
-tipIndex=(tipIndex+1)%tips.length;
+if(!profile.name){
+q('coachText').textContent=
+'Completa il profilo per ricevere suggerimenti.';
+return;
 }
 
+q('coachText').textContent=
+`${profile.name}, ${
+profile.level==='Principiante'?
+'inizia con due sedute leggere non consecutive.':
+'aumenta il carico solo quando la tecnica resta stabile.'
+} ${
+profile.goal==='Forza'?
+'Concediti recupero sufficiente tra le serie.':
+'Privilegia costanza e recupero.'
+}`;
+}
+
+function render(){
+
+q('welcome').textContent=
+profile.name?'Ciao, '+profile.name:
+'Il tuo percorso fitness';
+
+q('waterText').textContent=
+(water.date===day()?water.value:0).toFixed(2)+' L';
+
+q('summary').textContent=
+workouts.filter(w=>w.date===day()).length+
+' esercizi registrati oggi';
+
+list(
+'workoutsText',
+[...workouts].reverse(),
+w=>`${w.date} · ${w.name}: ${w.sets} × ${w.reps}, ${w.load} kg`
+);
+
+let daily=meals.filter(m=>m.date===day());
+
+q('totals').textContent=
+['calories','protein','carbs','fat'].map((k,i)=>
+Math.round(daily.reduce(
+(s,m)=>s+Number(m[k]||0),0
+))+[' kcal',' g P',' g C',' g G'][i]
+).join(' · ');
+
+list(
+'mealsText',
+daily,
+m=>`${m.name} · ${m.calories} kcal`
+);
+
+let t=profile.age?
+Math.round(
+(10*profile.weight+
+6.25*profile.height-
+5*profile.age+
+(profile.sex==='m'?5:-161))
+*profile.activity
+):0;
+
+q('target').textContent=t>0?
+`${t} kcal/giorno. Esempio ripartizione: ${
+Math.round(t*.2/4)
+} g proteine, ${
+Math.round(t*.5/4)
+} g carboidrati, ${
+Math.round(t*.3/9)
+} g grassi.`:
+'Completa il profilo per una stima.';
+
+list(
+'weightsText',
+[...weights].reverse(),
+w=>`${w.date} · ${w.weight} kg`
+);
+
+let vals=weights.slice(-20).map(w=>Number(w.weight));
+
+q('graph').replaceChildren();
+
+if(vals.length>1){
+
+let lo=Math.min(...vals)-1;
+let hi=Math.max(...vals)+1;
+
+let svg=document.createElementNS(
+'http://www.w3.org/2000/svg','svg'
+);
+
+svg.setAttribute('viewBox','0 0 300 130');
+svg.setAttribute('aria-label','Grafico del peso');
+
+let line=document.createElementNS(
+svg.namespaceURI,'polyline'
+);
+
+line.setAttribute(
+'points',
+vals.map((v,i)=>
+`${10+i*280/(vals.length-1)},${120-(v-lo)*110/(hi-lo)}`
+).join(' ')
+);
+
+line.setAttribute('fill','none');
+line.setAttribute('stroke','#b7fa32');
+line.setAttribute('stroke-width','3');
+
+svg.append(line);
+q('graph').append(svg);
+}
+
+list(
+'calendarText',
+[...calendar].sort((a,b)=>a.date.localeCompare(b.date)),
+c=>`${c.date} · ${c.name}`
+);
+
+coach();
+}
+
+for(const [k,v] of Object.entries(profile)){
+if(q('pf').elements[k]){
+q('pf').elements[k].value=v;
+}
+}
+
+q('pf').onsubmit=e=>{
+e.preventDefault();
+
+let v=Object.fromEntries(new FormData(e.target));
+
+if(save('profile',v)){
+profile=v;
+go('home');
+}
+};
+
+for(const [id,key,arr] of [
+['wf','workouts',workouts],
+['ff','meals',meals],
+['bf','weights',weights],
+['cf','calendar',calendar]
+]){
+
+q(id).onsubmit=e=>{
+e.preventDefault();
+
+let v=Object.fromEntries(new FormData(e.target));
+
+for(const k of [
+'sets','reps','load','calories',
+'protein','carbs','fat','weight'
+]){
+if(k in v)v[k]=Number(v[k]);
+}
+
+if(key!=='calendar')v.date=day();
+
+if(save(key,[...arr,v])){
+arr.push(v);
+e.target.reset();
 render();
+}
+};
+}
+
+function deleteData(){
+if(confirm('Eliminare tutti i dati FITNEX da questo browser?')){
+Object.keys(localStorage)
+.filter(k=>k.startsWith('fitnex_'))
+.forEach(k=>localStorage.removeItem(k));
+location.reload();
+}
+}
+
+library();
+render();
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('./sw.js')
+.catch(console.warn);
+}
 
 </script>
 </body>
