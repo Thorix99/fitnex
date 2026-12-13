@@ -6,36 +6,47 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101210">
 <link rel="manifest" href="manifest.json">
-<title>FITNEX 0.2</title>
-
+<link rel="icon" href="icon.svg">
+<title>FITNEX 0.4</title>
 <style>
 *{box-sizing:border-box}
+:root{
+--lime:#b7fa32;
+--bg:#101210;
+--card:#202420;
+--muted:#a5ada2;
+}
 body{
 margin:0;
-background:#101210;
-color:#fff;
-font:16px system-ui;
-padding-bottom:100px;
+background:var(--bg);
+color:white;
+font:16px system-ui,sans-serif;
+padding-bottom:110px;
 }
 header,main{
-max-width:720px;
+max-width:760px;
 margin:auto;
-padding:20px;
+padding:18px;
 }
 header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+.logo{
 font-size:34px;
 font-weight:900;
 font-style:italic;
+letter-spacing:-2px;
 }
-b,strong,h2{color:#b7fa32}
-small,p{line-height:1.6}
-small{color:#bbb}
+.accent,h2{color:var(--lime)}
+small,.muted{color:var(--muted)}
+h1{font-size:30px;margin:12px 0}
+h2{font-size:20px;margin-top:0}
+p{line-height:1.6}
 section{display:none}
-section.on{
-display:block;
-animation:appear .25s ease;
-}
-@keyframes appear{
+section.on{display:block;animation:fade .25s ease}
+@keyframes fade{
 from{opacity:0;transform:translateY(5px)}
 to{opacity:1;transform:translateY(0)}
 }
@@ -43,9 +54,12 @@ to{opacity:1;transform:translateY(0)}
 background:linear-gradient(145deg,#242a22,#191d19);
 border:1px solid #343b30;
 border-radius:22px;
-padding:20px;
+padding:18px;
 margin:14px 0;
 box-shadow:0 8px 24px #0003;
+}
+.hero{
+background:linear-gradient(135deg,#35491c,#1c2615);
 }
 button,input,select{
 font:inherit;
@@ -54,73 +68,147 @@ padding:12px;
 margin:5px 0;
 }
 button{
-background:#b7fa32;
+background:var(--lime);
 color:#101210;
 border:0;
-font-weight:700;
+font-weight:750;
 cursor:pointer;
 }
 button:active{transform:scale(.97)}
+button.secondary{
+background:#303730;
+color:white;
+}
+button.danger{
+background:#442525;
+color:#ffaaaa;
+}
 input,select{
 background:#303530;
 color:white;
-border:1px solid #666;
+border:1px solid #555;
 width:100%;
 }
+label{display:block;margin-top:8px}
 nav{
 position:fixed;
 bottom:0;
 left:0;
-background:#191c19;
 width:100%;
+background:#191c19;
 display:flex;
-overflow:auto;
-padding:8px;
-gap:4px;
+padding:8px 4px calc(8px + env(safe-area-inset-bottom));
 border-top:1px solid #343b30;
+z-index:10;
 }
 nav button{
 background:transparent;
 color:#aaa;
 flex:1;
-font-size:11px;
-padding:10px 4px;
+font-size:10px;
+padding:8px 2px;
 }
-nav button.active{color:#b7fa32}
+nav button.active{color:var(--lime)}
 nav span{
 display:block;
 font-size:22px;
-margin-bottom:5px;
-}
-label{display:block;margin-top:8px}
-svg{width:100%}
-.entry{
-border-bottom:1px solid #444;
-padding:10px 0;
-}
-h1{font-size:30px}
-button:focus-visible{outline:3px solid white}
-.hero{
-background:linear-gradient(135deg,#35491c,#1c2615);
+margin-bottom:4px;
 }
 .number{
 font-size:34px;
 font-weight:800;
-color:#b7fa32;
+color:var(--lime);
 }
-.version{
+.grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+}
+.food-card{
+background:#202420;
+border:1px solid #343b30;
+border-radius:16px;
+overflow:hidden;
+padding:10px;
+}
+.food-card button{width:100%}
+.food-image{
+height:105px;
+background:#303a29;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:42px;
+overflow:hidden;
+}
+.food-image img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+.food-name{
+font-size:14px;
+font-weight:700;
+margin:9px 0;
+}
+.food-kcal{
 font-size:12px;
-font-style:normal;
-color:#aaa;
+color:var(--lime);
+}
+.entry{
+border-bottom:1px solid #41483d;
+padding:12px 0;
+}
+.row{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+}
+.row input{width:95px}
+.rating{
+font-weight:800;
+font-size:13px;
+}
+.rating.scarso{color:#ff6666}
+.rating.buono{color:#eab308}
+.rating.ottimo{color:#4ade80}
+.track{
+display:flex;
+gap:4px;
+margin:8px 0 16px;
+}
+.track i{
+height:7px;
+flex:1;
+border-radius:8px;
+background:#40463d;
+}
+.track.scarso i:first-child{
+background:#ff6666;
+}
+.track.buono i:nth-child(-n+2){
+background:#eab308;
+}
+.track.ottimo i{
+background:#4ade80;
+}
+svg{width:100%}
+a{color:var(--lime)}
+button:focus-visible{
+outline:3px solid white;
+}
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important}
 }
 </style>
 </head>
-
 <body>
 
 <header>
-FIT<b>NEX</b>
-<span class="version">0.2</span>
+<div class="logo">FIT<span class="accent">NEX</span></div>
+<small>V 0.4</small>
 </header>
 
 <main>
@@ -128,60 +216,54 @@ FIT<b>NEX</b>
 <section id="home" class="on">
 <small>TRAIN. TRACK. EVOLVE.</small>
 <h1 id="welcome">Il tuo percorso fitness</h1>
-
 <div class="card hero">
-<small>IL TUO ALLENAMENTO</small>
+<small>YOUR FITNESS JOURNEY</small>
 <h2>Supera i tuoi limiti.</h2>
 <p id="summary"></p>
-<button onclick="go('workout')">
-Inizia allenamento
-</button>
+<button onclick="go('workout')">Allenati</button>
+<button onclick="go('food')">Dieta</button>
 </div>
-
+<div class="grid">
 <div class="card">
-<h2>💧 Idratazione</h2>
-<div class="number" id="waterText"></div>
+<small>CALORIE OGGI</small>
+<div class="number" id="homeKcal">0</div>
+<small>kcal</small>
+</div>
+<div class="card">
+<small>ACQUA OGGI</small>
+<div class="number" id="waterText">0 L</div>
 <button onclick="waterAdd(.25)">+250 ml</button>
-<button onclick="waterAdd(-.25)">−250 ml</button>
+<button class="secondary" onclick="waterAdd(-.25)">−250 ml</button>
 </div>
-
+</div>
 <div class="card">
-<h2>👤 Profilo atleta</h2>
-<p>Personalizza il tuo percorso fitness.</p>
-<button onclick="go('profile')">
-Configura profilo
-</button>
+<h2>Profilo atleta</h2>
+<p>Personalizza il tuo percorso.</p>
+<button onclick="go('profile')">Il mio profilo</button>
 </div>
 </section>
 
 <section id="profile">
 <h1>Profilo atleta</h1>
-
-<form class="card" id="pf">
-
+<form id="pf" class="card">
 <label>Nome
 <input name="name" maxlength="60" required>
 </label>
-
-<label>Età (solo adulti)
+<label>Età
 <input name="age" type="number" min="18" max="100" required>
 </label>
-
 <label>Altezza cm
 <input name="height" type="number" min="100" max="250" required>
 </label>
-
 <label>Peso kg
 <input name="weight" type="number" min="30" max="350" step=".1" required>
 </label>
-
 <label>Parametro formula metabolica
 <select name="sex">
 <option value="f">Femminile</option>
 <option value="m">Maschile</option>
 </select>
 </label>
-
 <label>Attività fisica
 <select name="activity">
 <option value="1.2">Sedentaria</option>
@@ -190,7 +272,6 @@ Configura profilo
 <option value="1.725">Elevata</option>
 </select>
 </label>
-
 <label>Obiettivo
 <select name="goal">
 <option>Benessere</option>
@@ -198,101 +279,130 @@ Configura profilo
 <option>Massa muscolare</option>
 </select>
 </label>
-
 <label>Esperienza
 <select name="level">
 <option>Principiante</option>
 <option>Intermedio</option>
 </select>
 </label>
-
 <label>Attrezzatura
 <select name="equipment">
 <option>Corpo libero</option>
 <option>Palestra</option>
 </select>
 </label>
-
 <button>Salva profilo</button>
 </form>
-
-<small>
-Dati salvati sul dispositivo.
-Applicazione destinata agli adulti.
-Non adatta a prescrizioni cliniche.
-</small>
+<small>Applicazione per adulti. Dati salvati localmente.</small>
 </section>
 
 <section id="workout">
 <h1>Allenamenti</h1>
-
 <div class="card">
-<h2>💪 Scheda personalizzata</h2>
+<h2>Scheda personalizzata</h2>
 <button onclick="plan()">Genera scheda</button>
 <div id="planText"></div>
 </div>
-
 <div class="card">
 <h2>Libreria esercizi</h2>
-<input id="search" placeholder="Cerca esercizio" oninput="library()">
+<input id="exerciseSearch" placeholder="Cerca esercizio o muscolo" oninput="library()">
 <div id="libraryText"></div>
 </div>
-
 <form id="wf" class="card">
 <h2>Diario allenamento</h2>
 <input name="name" placeholder="Esercizio" required>
 <input name="sets" type="number" min="1" max="30" placeholder="Serie" required>
 <input name="reps" type="number" min="1" max="200" placeholder="Ripetizioni" required>
-<input name="load" type="number" min="0" step=".1" placeholder="Kg (0 a corpo libero)" required>
+<input name="load" type="number" min="0" step=".1" placeholder="Peso kg" required>
 <button>Salva esercizio</button>
 <div id="workoutsText"></div>
 </form>
-
 <div class="card">
-<h2>⏱ Timer recupero</h2>
+<h2>Timer recupero</h2>
 <div class="number" id="timer">00:00</div>
 <button onclick="start(30)">30 s</button>
 <button onclick="start(60)">60 s</button>
 <button onclick="start(90)">90 s</button>
 <button onclick="start(120)">120 s</button>
-<button onclick="stopTimer()">Stop</button>
+<button class="secondary" onclick="stopTimer()">Stop</button>
 </div>
 </section>
 
 <section id="food">
-<h1>Alimentazione</h1>
+<small>SMART NUTRITION</small>
+<h1>La tua dieta</h1>
 
-<div class="card">
-<h2>Fabbisogno stimato</h2>
+<div class="card hero">
+<small>CALORIE ASSUNTE OGGI</small>
+<div class="number" id="dailyKcal">0 kcal</div>
 <p id="target"></p>
-<small>
-Stima di mantenimento per adulti sani,
-non prescrizione alimentare.
-Non usare in gravidanza, disturbi alimentari
-o condizioni cliniche senza un professionista.
-</small>
+<small>Fabbisogno indicativo di mantenimento per adulti sani.</small>
 </div>
 
-<form id="ff" class="card">
-<h2>🍎 Diario alimentare</h2>
-<p class="number" id="totals" style="font-size:22px"></p>
+<div class="card">
+<h2>Equilibrio giornaliero</h2>
+<div id="dailyRating"></div>
+<small>Confronto indicativo con una ripartizione energetica di riferimento. Non è un giudizio sulla salute del pasto.</small>
+</div>
 
-<input name="name" placeholder="Nome alimento o pasto" required>
-<input name="calories" type="number" min="0" step="1" placeholder="Calorie kcal" required>
-<input name="protein" type="number" min="0" step=".1" placeholder="Proteine g" required>
-<input name="carbs" type="number" min="0" step=".1" placeholder="Carboidrati g" required>
-<input name="fat" type="number" min="0" step=".1" placeholder="Grassi g" required>
+<div class="card">
+<h2>Componi il tuo pasto</h2>
+<select id="mealType">
+<option>Colazione</option>
+<option>Pranzo</option>
+<option>Cena</option>
+<option>Spuntino</option>
+</select>
+<div id="basket"></div>
+<div class="number" id="mealKcal">0 kcal</div>
+<div id="mealRating"></div>
+<button onclick="saveMeal()">Salva pasto</button>
+<button class="secondary" onclick="clearBasket()">Svuota</button>
+</div>
 
-<button>Aggiungi pasto</button>
-<div id="mealsText"></div>
+<div class="card">
+<h2>Catalogo alimentare</h2>
+<input id="foodSearch" placeholder="Cerca un alimento..." oninput="resetCatalog()">
+<select id="category" onchange="resetCatalog()">
+<option value="">Tutte le categorie</option>
+</select>
+<small id="foodCount"></small>
+<p>
+<button class="secondary" onclick="enablePhotos()">Carica fotografie online</button>
+</p>
+<div id="catalog" class="grid"></div>
+<button id="moreFoods" onclick="showMore()">Mostra altri alimenti</button>
+</div>
+
+<div class="card">
+<h2>Alimento personalizzato</h2>
+<form id="customFood">
+<input name="name" placeholder="Nome alimento" required>
+<input name="calories" type="number" min="0" max="900" step=".1" placeholder="kcal per 100 g" required>
+<button>Aggiungi al catalogo</button>
 </form>
+<small>Gli alimenti senza dati nutrizionali completi non ricevono una valutazione dei macronutrienti.</small>
+</div>
+
+<div class="card">
+<h2>Diario alimentare</h2>
+<label>Data
+<input type="date" id="diaryDate" onchange="renderDiary()">
+</label>
+<div id="diary"></div>
+</div>
+
+<small>
+Valori medi indicativi per 100 g di parte edibile.
+Controlla sempre se il peso si riferisce
+all'alimento crudo o cotto.
+</small>
 </section>
 
 <section id="progress">
 <h1>I tuoi progressi</h1>
-
 <form id="bf" class="card">
-<h2>📈 Peso corporeo</h2>
+<h2>Peso corporeo</h2>
 <input name="weight" type="number" min="30" max="350" step=".1" placeholder="Peso kg" required>
 <button>Registra peso</button>
 <div id="graph"></div>
@@ -302,12 +412,9 @@ o condizioni cliniche senza un professionista.
 
 <section id="calendar">
 <h1>Calendario</h1>
-
 <form id="cf" class="card">
-<h2>📅 Programma allenamento</h2>
-<label>Data
+<h2>Programma allenamento</h2>
 <input name="date" type="date" required>
-</label>
 <input name="name" placeholder="Allenamento previsto" required>
 <button>Programma</button>
 <div id="calendarText"></div>
@@ -316,48 +423,41 @@ o condizioni cliniche senza un professionista.
 
 <section id="coach">
 <h1>FITNEX Coach</h1>
-
 <div class="card hero">
-<h2>🤖 Il tuo trainer virtuale</h2>
+<h2>Il tuo trainer virtuale</h2>
 <p id="coachText"></p>
 <button onclick="coach()">Aggiorna consiglio</button>
 </div>
-
-<small>
-Coach automatico basato su regole.
-Non sostituisce un professionista.
-Interrompi gli esercizi se provi dolore.
-</small>
-
+<small>Coach basato su regole, non sostitutivo di professionisti qualificati.</small>
 <div class="card">
 <h2>Privacy</h2>
-<p>
-I dati restano nel browser.
-Nessun account o invio a un database.
-Il servizio di hosting può trattare
-dati tecnici di accesso.
-</p>
-<button onclick="deleteData()">
-Cancella dati locali
-</button>
+<p>I dati personali restano nel browser.
+Le fotografie online richiedono una connessione a Wikimedia.
+Non vengono inviati il profilo o il diario alimentare.</p>
+<button class="danger" onclick="deleteData()">Cancella dati locali</button>
 </div>
 </section>
 
 </main>
-
 <nav id="nav"></nav>
 
 <script>
-
 const q=id=>document.getElementById(id);
 const day=()=>new Date().toLocaleDateString('it-IT');
+
+function isoDay(){
+const d=new Date();
+return [
+d.getFullYear(),
+String(d.getMonth()+1).padStart(2,'0'),
+String(d.getDate()).padStart(2,'0')
+].join('-');
+}
 
 function read(k,d){
 try{
 return JSON.parse(localStorage.getItem('fitnex_'+k))??d;
-}catch{
-return d;
-}
+}catch{return d}
 }
 
 function save(k,v){
@@ -376,160 +476,813 @@ let workouts=read('workouts',[]);
 let meals=read('meals',[]);
 let weights=read('weights',[]);
 let calendar=read('calendar',[]);
+let custom=read('customFoods',[]);
+let basket=[];
 let clock;
-
-function go(id){
-document.querySelectorAll('section').forEach(s=>
-s.classList.toggle('on',s.id===id));
-
-document.querySelectorAll('nav button').forEach(b=>
-b.classList.toggle('active',b.dataset.page===id));
-
-render();
-window.scrollTo(0,0);
-}
+let catalogLimit=12;
+let photos=false;
 
 const tabs=[
 ['home','⌂','Home'],
 ['workout','💪','Workout'],
-['food','🍎','Food'],
+['food','🍎','Dieta'],
 ['progress','📈','Progressi'],
 ['calendar','📅','Agenda'],
 ['coach','🤖','Coach']
 ];
 
+function go(id){
+document.querySelectorAll('section').forEach(s=>
+s.classList.toggle('on',s.id===id));
+document.querySelectorAll('nav button').forEach(b=>
+b.classList.toggle('active',b.dataset.page===id));
+render();
+window.scrollTo(0,0);
+}
+
 for(const [id,icon,name] of tabs){
-let b=document.createElement('button');
+const b=document.createElement('button');
 b.dataset.page=id;
 b.classList.toggle('active',id==='home');
-let s=document.createElement('span');
+const s=document.createElement('span');
 s.textContent=icon;
 b.append(s,document.createTextNode(name));
 b.onclick=()=>go(id);
 q('nav').append(b);
 }
 
+/*
+DATABASE ALIMENTARE
+Nome | Categoria | kcal | Proteine |
+Carboidrati | Grassi | Ricerca foto
+Valori indicativi per 100 grammi.
+*/
+
+const rawFoods=`
+Pasta secca|Cereali|353|13|71|1.5|dry pasta
+Pasta integrale secca|Cereali|348|13|65|2.5|whole wheat pasta
+Pasta cotta|Cereali|158|5.8|31|0.9|cooked pasta
+Riso bianco crudo|Cereali|360|7|80|0.7|uncooked rice
+Riso bianco cotto|Cereali|130|2.7|28|0.3|cooked rice
+Riso integrale crudo|Cereali|370|7.5|77|2.7|brown rice
+Riso basmati crudo|Cereali|350|8|78|0.8|basmati rice
+Riso venere secco|Cereali|355|8|75|2.5|black rice
+Farro secco|Cereali|335|15|67|2.5|spelt grain
+Orzo secco|Cereali|354|12|73|2.3|barley grain
+Cous cous secco|Cereali|376|13|77|0.6|couscous
+Quinoa secca|Cereali|368|14|64|6|quinoa seeds
+Fiocchi di avena|Cereali|389|17|66|7|rolled oats
+Corn flakes|Cereali|357|7.5|84|0.4|corn flakes
+Muesli|Cereali|370|10|65|8|muesli
+Farina di grano|Cereali|364|10|76|1|wheat flour
+Farina di mais|Cereali|365|8|77|4|corn flour
+Polenta cotta|Cereali|85|2|18|0.4|polenta
+Gnocchi di patate|Cereali|160|4|33|1|gnocchi
+Pane bianco|Pane|265|9|49|3.2|white bread
+Pane integrale|Pane|250|9|43|4|whole wheat bread
+Pane di segale|Pane|259|8.5|48|3.3|rye bread
+Fette biscottate|Pane|400|11|75|7|rusks
+Crackers|Pane|430|9|68|14|crackers
+Grissini|Pane|410|12|72|9|breadsticks
+Gallette di riso|Pane|387|8|81|3|rice cakes
+Piadina|Pane|330|8|48|12|piadina
+Focaccia|Pane|300|8|45|10|focaccia
+Pan bauletto|Pane|265|9|47|4|sandwich bread
+Petto di pollo crudo|Carne|110|23|0|2|raw chicken breast
+Petto di pollo cotto|Carne|165|31|0|3.6|grilled chicken breast
+Petto di tacchino crudo|Carne|114|24|0|1.5|turkey breast
+Coscia di pollo senza pelle|Carne|125|19|0|5|chicken thigh
+Manzo magro crudo|Carne|140|21|0|6|raw beef
+Macinato manzo 10%|Carne|176|20|0|10|ground beef
+Filetto di manzo|Carne|150|22|0|7|beef tenderloin
+Vitello magro|Carne|120|21|0|4|veal meat
+Lonza di maiale|Carne|143|21|0|6|pork loin
+Salsiccia di maiale|Carne|300|16|1|26|pork sausage
+Agnello|Carne|250|18|0|20|lamb meat
+Coniglio|Carne|136|20|0|5.5|rabbit meat
+Bresaola|Salumi|151|32|0.5|2.6|bresaola
+Prosciutto cotto|Salumi|145|20|1|7|cooked ham
+Prosciutto crudo|Salumi|270|26|0|18|prosciutto
+Speck|Salumi|300|29|0|21|speck ham
+Mortadella|Salumi|310|16|1|27|mortadella
+Salame|Salumi|400|22|1|34|salami
+Fesa di tacchino affettata|Salumi|105|21|2|1.5|turkey slices
+Pancetta|Salumi|450|14|1|43|pancetta
+Salmone crudo|Pesce|208|20|0|13|salmon fillet
+Salmone affumicato|Pesce|117|18|0|4.3|smoked salmon
+Tonno fresco|Pesce|144|23|0|5|tuna steak
+Tonno naturale sgocciolato|Pesce|116|26|0|1|canned tuna
+Tonno olio sgocciolato|Pesce|198|29|0|8|tuna in oil
+Merluzzo|Pesce|82|18|0|0.7|cod fillet
+Nasello|Pesce|85|18|0|1|hake fillet
+Orata|Pesce|121|21|0|4|sea bream
+Branzino|Pesce|97|18|0|2.5|sea bass
+Sgombro|Pesce|205|19|0|14|mackerel
+Sardine|Pesce|185|21|0|11|sardines
+Trota|Pesce|148|20|0|7|trout
+Pesce spada|Pesce|144|20|0|7|swordfish steak
+Gamberi|Pesce|85|20|0|0.5|shrimp
+Calamari|Pesce|92|16|3|1.4|squid food
+Polpo|Pesce|82|15|2|1|octopus food
+Cozze|Pesce|86|12|4|2|mussels
+Vongole|Pesce|74|13|2.5|1|clams
+Uovo intero crudo|Uova|143|12.6|0.7|9.5|chicken eggs
+Albume|Uova|52|11|0.7|0.2|egg white
+Tuorlo|Uova|322|16|3.6|26.5|egg yolk
+Uovo sodo|Uova|155|13|1|11|boiled egg
+Latte intero|Latticini|61|3.2|4.8|3.3|milk glass
+Latte parzialmente scremato|Latticini|46|3.3|4.9|1.6|milk
+Latte scremato|Latticini|34|3.4|5|0.1|skim milk
+Yogurt bianco|Latticini|61|3.5|4.7|3.3|plain yogurt
+Yogurt greco 0%|Latticini|59|10|3.6|0.4|greek yogurt
+Yogurt greco intero|Latticini|97|9|4|5|greek yogurt
+Skyr naturale|Latticini|63|11|4|0.2|skyr
+Kefir naturale|Latticini|60|3.5|4.5|3.3|kefir
+Ricotta vaccina|Latticini|146|9|3.5|11|ricotta
+Mozzarella vaccina|Latticini|250|18|2|19|mozzarella
+Mozzarella di bufala|Latticini|288|16|1|25|buffalo mozzarella
+Parmigiano|Latticini|402|32|0|30|parmesan cheese
+Grana Padano|Latticini|398|33|0|29|grana padano
+Pecorino|Latticini|390|28|1|31|pecorino
+Gorgonzola|Latticini|350|19|2|29|gorgonzola
+Feta|Latticini|265|14|4|21|feta cheese
+Fiocchi di latte|Latticini|98|12|3|4|cottage cheese
+Formaggio spalmabile|Latticini|250|6|4|23|cream cheese
+Ceci cotti|Legumi|164|9|27|2.6|cooked chickpeas
+Ceci secchi|Legumi|364|19|61|6|dry chickpeas
+Lenticchie cotte|Legumi|116|9|20|0.4|cooked lentils
+Lenticchie secche|Legumi|352|25|63|1|dry lentils
+Fagioli borlotti cotti|Legumi|127|9|23|0.5|borlotti beans
+Fagioli cannellini cotti|Legumi|114|8|21|0.5|white beans
+Piselli cotti|Legumi|84|5.4|15|0.2|green peas
+Fave cotte|Legumi|110|7.6|20|0.4|broad beans
+Edamame|Legumi|121|12|9|5|edamame
+Tofu|Legumi|100|12|2|5|tofu
+Tempeh|Legumi|193|20|8|11|tempeh
+Mela|Frutta|52|0.3|14|0.2|apple fruit
+Pera|Frutta|57|0.4|15|0.1|pear fruit
+Banana|Frutta|89|1.1|23|0.3|banana
+Arancia|Frutta|47|0.9|12|0.1|orange fruit
+Mandarino|Frutta|53|0.8|13|0.3|mandarin fruit
+Kiwi|Frutta|61|1.1|15|0.5|kiwi fruit
+Fragole|Frutta|32|0.7|7.7|0.3|strawberries
+Mirtilli|Frutta|57|0.7|14|0.3|blueberries
+Lamponi|Frutta|52|1.2|12|0.7|raspberries
+More|Frutta|43|1.4|10|0.5|blackberries
+Pesca|Frutta|39|0.9|10|0.3|peach fruit
+Albicocca|Frutta|48|1.4|11|0.4|apricot
+Ciliegie|Frutta|63|1.1|16|0.2|cherries
+Uva|Frutta|69|0.7|18|0.2|grapes
+Anguria|Frutta|30|0.6|7.6|0.2|watermelon
+Melone|Frutta|34|0.8|8|0.2|melon
+Ananas|Frutta|50|0.5|13|0.1|pineapple
+Mango|Frutta|60|0.8|15|0.4|mango fruit
+Papaya|Frutta|43|0.5|11|0.3|papaya
+Avocado|Frutta|160|2|8.5|14.7|avocado
+Fichi freschi|Frutta|74|0.8|19|0.3|fresh figs
+Datteri secchi|Frutta|282|2.5|75|0.4|dates fruit
+Prugne|Frutta|46|0.7|11|0.3|plums
+Melograno|Frutta|83|1.7|19|1.2|pomegranate
+Patate crude|Verdura|77|2|17|0.1|potatoes
+Patate bollite|Verdura|87|1.9|20|0.1|boiled potatoes
+Patate dolci|Verdura|86|1.6|20|0.1|sweet potato
+Zucchine|Verdura|17|1.2|3.1|0.3|zucchini
+Melanzane|Verdura|25|1|6|0.2|eggplant
+Peperoni|Verdura|31|1|6|0.3|bell peppers
+Pomodori|Verdura|18|0.9|3.9|0.2|tomatoes
+Carote|Verdura|41|0.9|10|0.2|carrots
+Broccoli|Verdura|34|2.8|6.6|0.4|broccoli
+Cavolfiore|Verdura|25|1.9|5|0.3|cauliflower
+Spinaci|Verdura|23|2.9|3.6|0.4|spinach
+Lattuga|Verdura|15|1.4|2.9|0.2|lettuce
+Rucola|Verdura|25|2.6|3.7|0.7|arugula
+Cetrioli|Verdura|15|0.7|3.6|0.1|cucumber
+Finocchi|Verdura|31|1.2|7|0.2|fennel bulb
+Sedano|Verdura|16|0.7|3|0.2|celery
+Cipolla|Verdura|40|1.1|9.3|0.1|onion
+Aglio|Verdura|149|6.4|33|0.5|garlic
+Funghi champignon|Verdura|22|3.1|3.3|0.3|button mushrooms
+Asparagi|Verdura|20|2.2|3.9|0.1|asparagus
+Carciofi|Verdura|47|3.3|10.5|0.2|artichoke
+Zucca|Verdura|26|1|6.5|0.1|pumpkin
+Cavolo cappuccio|Verdura|25|1.3|6|0.1|cabbage
+Fagiolini|Verdura|31|1.8|7|0.2|green beans
+Barbabietola|Verdura|43|1.6|10|0.2|beetroot
+Mandorle|Frutta secca|579|21|22|50|almonds
+Noci|Frutta secca|654|15|14|65|walnuts
+Nocciole|Frutta secca|628|15|17|61|hazelnuts
+Pistacchi|Frutta secca|562|20|28|45|pistachios
+Anacardi|Frutta secca|553|18|30|44|cashew nuts
+Arachidi|Frutta secca|567|26|16|49|peanuts
+Semi di chia|Frutta secca|486|17|42|31|chia seeds
+Semi di lino|Frutta secca|534|18|29|42|flax seeds
+Semi di zucca|Frutta secca|559|30|11|49|pumpkin seeds
+Semi di girasole|Frutta secca|584|21|20|51|sunflower seeds
+Burro di arachidi|Frutta secca|588|25|20|50|peanut butter
+Olio extravergine di oliva|Condimenti|884|0|0|100|olive oil
+Olio di girasole|Condimenti|884|0|0|100|sunflower oil
+Burro|Condimenti|717|0.9|0.1|81|butter
+Maionese|Condimenti|680|1|1|75|mayonnaise
+Ketchup|Condimenti|112|1.5|26|0.2|ketchup
+Senape|Condimenti|66|4|6|3|mustard sauce
+Pesto|Condimenti|460|5|6|46|pesto sauce
+Passata di pomodoro|Condimenti|30|1.5|5|0.3|tomato sauce
+Miele|Dolci|304|0.3|82|0|honey
+Zucchero|Dolci|387|0|100|0|white sugar
+Marmellata|Dolci|250|0.4|65|0.1|fruit jam
+Cioccolato fondente|Dolci|598|8|46|43|dark chocolate
+Cioccolato al latte|Dolci|535|8|59|30|milk chocolate
+Biscotti secchi|Dolci|430|8|75|12|biscuits
+Cornetto semplice|Dolci|406|8|46|21|croissant
+Gelato alla crema|Dolci|207|3.5|24|11|vanilla ice cream
+Tiramisu|Dolci|300|5|30|18|tiramisu
+Torta al cioccolato|Dolci|370|5|50|17|chocolate cake
+Patatine in busta|Snack|536|7|53|35|potato chips
+Popcorn senza olio|Snack|387|13|78|4.5|popcorn
+Pizza margherita|Piatti pronti|250|10|32|9|pizza margherita
+Lasagne|Piatti pronti|170|9|17|8|lasagna
+Hamburger con pane|Piatti pronti|250|13|27|10|hamburger
+Patatine fritte|Piatti pronti|312|3.4|41|15|french fries
+Sushi salmone|Piatti pronti|150|7|23|4|salmon sushi
+Risotto semplice|Piatti pronti|150|4|24|4|risotto
+Hummus|Piatti pronti|166|8|14|10|hummus
+Acqua|Bevande|0|0|0|0|drinking water
+Caffe senza zucchero|Bevande|2|0.1|0|0|espresso coffee
+Te senza zucchero|Bevande|1|0|0|0|tea cup
+Succo di arancia|Bevande|45|0.7|10|0.2|orange juice
+Bevanda di soia naturale|Bevande|33|3.3|0.7|1.8|soy milk
+Bevanda di avena|Bevande|45|1|7|1.5|oat milk
+Bevanda di mandorla non zuccherata|Bevande|15|0.5|0.3|1.2|almond milk
+`.trim();
+
+const foods=rawFoods.split('\n').map((line,i)=>{
+const [name,category,k,p,c,f,photo]=line.split('|');
+return {
+id:'food-'+i,
+name,category,
+k:Number(k),
+p:Number(p),
+c:Number(c),
+f:Number(f),
+photo
+};
+});
+
+const emojis={
+Cereali:'🍚',
+Pane:'🍞',
+Carne:'🥩',
+Salumi:'🥓',
+Pesce:'🐟',
+Uova:'🥚',
+Latticini:'🥛',
+Legumi:'🫘',
+Frutta:'🍎',
+Verdura:'🥦',
+'Frutta secca':'🥜',
+Condimenti:'🫒',
+Dolci:'🍫',
+Snack:'🍿',
+'Piatti pronti':'🍕',
+Bevande:'🥤',
+Personalizzati:'🍽️'
+};
+
+function allFoods(){
+return [...foods,...custom];
+}
+
+function normalize(s){
+return String(s).toLowerCase()
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'');
+}
+
+function categories(){
+const old=q('category').value;
+q('category').replaceChildren(
+new Option('Tutte le categorie','')
+);
+[...new Set(allFoods().map(f=>f.category))]
+.sort().forEach(c=>
+q('category').add(new Option(c,c)));
+q('category').value=old;
+}
+
+const photoCache=new Map();
+let photoQueue=Promise.resolve();
+
+function enablePhotos(){
+photos=true;
+renderCatalog();
+}
+
+function loadPhoto(food,box){
+if(!photos||!food.photo)return;
+
+photoQueue=photoQueue.then(async()=>{
+if(!box.isConnected)return;
+
+try{
+let result=photoCache.get(food.photo);
+
+if(!result){
+const params=new URLSearchParams({
+action:'query',
+generator:'search',
+gsrsearch:food.photo+' filetype:bitmap',
+gsrnamespace:'6',
+gsrlimit:'1',
+prop:'imageinfo',
+iiprop:'url',
+iiurlwidth:'320',
+format:'json',
+origin:'*'
+});
+
+const response=await fetch(
+'https://commons.wikimedia.org/w/api.php?'+params
+);
+
+if(!response.ok)return;
+
+const data=await response.json();
+const page=Object.values(data.query?.pages||{})[0];
+const info=page?.imageinfo?.[0];
+
+if(!info?.thumburl)return;
+
+result={
+url:info.thumburl,
+source:info.descriptionurl
+};
+
+photoCache.set(food.photo,result);
+}
+
+if(!box.isConnected)return;
+
+const img=document.createElement('img');
+img.src=result.url;
+img.alt=food.name;
+img.loading='lazy';
+
+img.onerror=()=>{
+box.textContent=emojis[food.category]||'🍽️';
+};
+
+const link=document.createElement('a');
+link.href=result.source;
+link.target='_blank';
+link.rel='noopener noreferrer';
+link.textContent='Fonte e licenza foto';
+link.style.fontSize='10px';
+
+box.replaceChildren(img);
+box.after(link);
+
+}catch{
+box.textContent=emojis[food.category]||'🍽️';
+}
+});
+}
+
+function renderCatalog(){
+const search=normalize(q('foodSearch').value);
+const category=q('category').value;
+
+const filtered=allFoods().filter(f=>
+normalize(f.name).includes(search)&&
+(!category||f.category===category)
+);
+
+q('foodCount').textContent=
+filtered.length+' alimenti trovati';
+
+q('catalog').replaceChildren();
+
+filtered.slice(0,catalogLimit).forEach(f=>{
+const card=document.createElement('div');
+card.className='food-card';
+
+const image=document.createElement('div');
+image.className='food-image';
+image.textContent=emojis[f.category]||'🍽️';
+
+const name=document.createElement('div');
+name.className='food-name';
+name.textContent=f.name;
+
+const kcal=document.createElement('div');
+kcal.className='food-kcal';
+kcal.textContent=f.k+' kcal / 100 g';
+
+const button=document.createElement('button');
+button.textContent='+ Aggiungi';
+button.onclick=()=>addFood(f);
+
+card.append(image,name,kcal,button);
+q('catalog').append(card);
+
+loadPhoto(f,image);
+});
+
+q('moreFoods').hidden=
+filtered.length<=catalogLimit;
+}
+
+function resetCatalog(){
+catalogLimit=12;
+renderCatalog();
+}
+
+function showMore(){
+catalogLimit+=12;
+renderCatalog();
+}
+
+function addFood(food){
+const existing=basket.find(f=>f.id===food.id);
+
+if(existing){
+existing.grams+=100;
+}else{
+basket.push({...food,grams:100});
+}
+
+renderBasket();
+}
+
+function clearBasket(){
+basket=[];
+renderBasket();
+}
+
+function foodTotals(items){
+const t={
+calories:0,
+protein:0,
+carbs:0,
+fat:0,
+unknown:false
+};
+
+items.forEach(f=>{
+const factor=f.grams/100;
+
+t.calories+=f.k*factor;
+
+if([f.p,f.c,f.f].some(v=>v==null)){
+t.unknown=true;
+}else{
+t.protein+=f.p*factor;
+t.carbs+=f.c*factor;
+t.fat+=f.f*factor;
+}
+});
+
+return t;
+}
+
+function rating(container,t){
+const box=q(container);
+box.replaceChildren();
+
+if(t.unknown){
+box.textContent=
+'Valutazione non disponibile: dati nutrizionali incompleti.';
+return;
+}
+
+const energy=[
+t.protein*4,
+t.carbs*4,
+t.fat*9
+];
+
+const total=energy.reduce((a,b)=>a+b,0);
+
+if(total<=0){
+box.textContent='Nessuna valutazione disponibile.';
+return;
+}
+
+const names=['Proteine','Carboidrati','Grassi'];
+
+/*
+Ripartizione energetica illustrativa:
+proteine 25%, carboidrati 45%, grassi 30%.
+Le soglie non sono una diagnosi
+e non misurano la qualità degli alimenti.
+*/
+
+const targets=[.25,.45,.30];
+
+energy.forEach((value,i)=>{
+const difference=Math.abs(value/total-targets[i]);
+
+const level=difference<=.10?
+'ottimo':difference<=.20?'buono':'scarso';
+
+const row=document.createElement('div');
+row.className='row';
+
+const label=document.createElement('strong');
+label.textContent=names[i];
+
+const badge=document.createElement('span');
+badge.className='rating '+level;
+badge.textContent=level.toUpperCase();
+
+row.append(label,badge);
+
+const track=document.createElement('div');
+track.className='track '+level;
+
+for(let j=0;j<3;j++){
+track.append(document.createElement('i'));
+}
+
+box.append(row,track);
+});
+}
+
+function renderBasket(){
+q('basket').replaceChildren();
+
+if(!basket.length){
+q('basket').textContent=
+'Seleziona gli alimenti dal catalogo.';
+}
+
+basket.forEach((f,i)=>{
+const row=document.createElement('div');
+row.className='entry';
+
+const title=document.createElement('strong');
+title.textContent=f.name;
+
+const controls=document.createElement('div');
+controls.className='row';
+
+const input=document.createElement('input');
+input.type='number';
+input.min='0.1';
+input.step='any';
+input.value=f.grams;
+input.setAttribute('aria-label','Grammi di '+f.name);
+
+const unit=document.createElement('span');
+unit.textContent='g';
+
+const kcal=document.createElement('span');
+kcal.className='accent';
+kcal.textContent=Math.round(f.k*f.grams/100)+' kcal';
+
+input.oninput=()=>{
+const n=Number(input.value);
+
+if(Number.isFinite(n)&&n>0){
+f.grams=n;
+kcal.textContent=Math.round(f.k*n/100)+' kcal';
+updateBasketTotals();
+}
+};
+
+input.onblur=()=>{
+input.value=f.grams;
+};
+
+const remove=document.createElement('button');
+remove.className='danger';
+remove.textContent='✕';
+remove.setAttribute('aria-label','Rimuovi '+f.name);
+
+remove.onclick=()=>{
+basket.splice(i,1);
+renderBasket();
+};
+
+controls.append(input,unit,kcal,remove);
+row.append(title,controls);
+q('basket').append(row);
+});
+
+updateBasketTotals();
+}
+
+function updateBasketTotals(){
+const t=foodTotals(basket);
+q('mealKcal').textContent=
+Math.round(t.calories)+' kcal';
+rating('mealRating',t);
+}
+
+function saveMeal(){
+if(!basket.length){
+alert('Aggiungi almeno un alimento.');
+return;
+}
+
+const t=foodTotals(basket);
+
+const entry={
+name:q('mealType').value,
+date:day(),
+isoDate:isoDay(),
+items:basket.map(f=>({...f})),
+...t
+};
+
+const next=[...meals,entry];
+
+if(save('meals',next)){
+meals=next;
+basket=[];
+render();
+alert('Pasto salvato!');
+}
+}
+
+function dailyTotals(){
+const t={
+calories:0,
+protein:0,
+carbs:0,
+fat:0,
+unknown:false
+};
+
+meals.filter(m=>m.date===day()).forEach(m=>{
+t.calories+=Number(m.calories)||0;
+
+for(const key of ['protein','carbs','fat']){
+if(m[key]==null)t.unknown=true;
+else t[key]+=Number(m[key])||0;
+}
+
+if(m.unknown)t.unknown=true;
+});
+
+return t;
+}
+
+function renderDiary(){
+const selected=q('diaryDate').value;
+const [y,m,d]=selected.split('-');
+const legacyDate=Number(d)+'/'+Number(m)+'/'+y;
+
+q('diary').replaceChildren();
+
+const entries=meals.map((m,i)=>({m,i}))
+.filter(({m})=>
+m.isoDate===selected||m.date===legacyDate);
+
+if(!entries.length){
+q('diary').textContent='Nessun pasto registrato.';
+}
+
+entries.reverse().forEach(({m,i})=>{
+const box=document.createElement('div');
+box.className='entry';
+
+const title=document.createElement('strong');
+title.textContent=m.name+' · '+
+Math.round(m.calories)+' kcal';
+
+box.append(title);
+
+(m.items||[]).forEach(f=>{
+const p=document.createElement('p');
+p.textContent=f.name+' · '+f.grams+' g · '+
+Math.round(f.k*f.grams/100)+' kcal';
+box.append(p);
+});
+
+const b=document.createElement('button');
+b.className='danger';
+b.textContent='Elimina pasto';
+
+b.onclick=()=>{
+if(!confirm('Eliminare questo pasto?'))return;
+const next=meals.filter((_,j)=>j!==i);
+if(save('meals',next)){
+meals=next;
+render();
+}
+};
+
+box.append(b);
+q('diary').append(box);
+});
+}
+
+q('customFood').onsubmit=e=>{
+e.preventDefault();
+
+const v=Object.fromEntries(new FormData(e.target));
+
+const item={
+id:'custom-'+Date.now(),
+name:v.name.trim(),
+category:'Personalizzati',
+k:Number(v.calories),
+p:null,c:null,f:null
+};
+
+if(!item.name)return;
+
+const next=[...custom,item];
+
+if(save('customFoods',next)){
+custom=next;
+categories();
+resetCatalog();
+e.target.reset();
+}
+};
+
+function waterAdd(n){
+const v={
+date:day(),
+value:Math.max(0,
+(water.date===day()?water.value:0)+n)
+};
+if(save('water',v))water=v;
+render();
+}
+
 function list(id,arr,format){
 q(id).replaceChildren();
 
 arr.forEach(a=>{
-let p=document.createElement('div');
+const p=document.createElement('div');
 p.className='entry';
 p.textContent=format(a);
 q(id).append(p);
 });
 }
 
-function waterAdd(n){
-let v={
-date:day(),
-value:Math.max(0,(water.date===day()?water.value:0)+n)
-};
-
-if(save('water',v))water=v;
-render();
-}
-
 const exercises=[
-[
-'Squat a corpo libero',
-'Corpo libero',
-'Gambe',
-'Scendi in modo controllato, ginocchia in linea con i piedi.'
-],
-[
-'Push-up al muro',
-'Corpo libero',
-'Petto',
-'Mantieni il tronco stabile e piega i gomiti.'
-],
-[
-'Ponte glutei',
-'Corpo libero',
-'Glutei',
-'Solleva il bacino senza inarcare la schiena.'
-],
-[
-'Bird dog',
-'Corpo libero',
-'Core',
-'Estendi braccio e gamba opposti lentamente.'
-],
-[
-'Leg press',
-'Palestra',
-'Gambe',
-'Controlla la discesa senza sollevare il bacino.'
-],
-[
-'Chest press',
-'Palestra',
-'Petto',
-'Regola il sedile e spingi senza slancio.'
-],
-[
-'Lat machine',
-'Palestra',
-'Dorso',
-'Tira verso il petto senza oscillare.'
-],
-[
-'Rematore macchina',
-'Palestra',
-'Dorso',
-'Mantieni il tronco stabile.'
-]
+['Squat a corpo libero','Corpo libero','Gambe','Scendi lentamente mantenendo il controllo.'],
+['Push-up al muro','Corpo libero','Petto','Mantieni il tronco stabile.'],
+['Ponte glutei','Corpo libero','Glutei','Solleva il bacino senza inarcare la schiena.'],
+['Bird dog','Corpo libero','Core','Estendi braccio e gamba opposti.'],
+['Affondi assistiti','Corpo libero','Gambe','Usa un appoggio stabile.'],
+['Calf raise','Corpo libero','Polpacci','Solleva lentamente i talloni.'],
+['Dead bug','Corpo libero','Core','Muovi gli arti mantenendo il tronco stabile.'],
+['Leg press','Palestra','Gambe','Controlla la discesa.'],
+['Chest press','Palestra','Petto','Spingi senza slancio.'],
+['Lat machine','Palestra','Dorso','Tira verso il petto senza oscillare.'],
+['Rematore macchina','Palestra','Dorso','Mantieni il tronco stabile.'],
+['Leg curl','Palestra','Femorali','Fletti le ginocchia lentamente.'],
+['Leg extension','Palestra','Quadricipiti','Estendi le gambe in modo controllato.'],
+['Curl manubri','Palestra','Bicipiti','Mantieni fermi i gomiti.'],
+['Shoulder press','Palestra','Spalle','Usa un carico confortevole.']
 ];
 
 function library(){
-list(
-'libraryText',
-exercises.filter(e=>
-e.join(' ').toLowerCase().includes(
-q('search').value.toLowerCase()
-)),
-e=>e.join(' · ')
-);
+const s=normalize(q('exerciseSearch').value);
+
+list('libraryText',
+exercises.filter(e=>normalize(e.join(' ')).includes(s)),
+e=>e.join(' · '));
 }
 
 function plan(){
-
 if(!profile.equipment){
-alert('Completa prima il tuo profilo.');
+alert('Completa prima il profilo.');
 go('profile');
 return;
 }
 
-let n=profile.level==='Intermedio'?3:2;
-let r=profile.goal==='Forza'?'6–8':'8–12';
+const n=profile.level==='Intermedio'?3:2;
+const r=profile.goal==='Forza'?'6–8':'8–12';
 
-list(
-'planText',
-exercises.filter(e=>e[1]===profile.equipment),
-e=>`${e[0]} — ${n} × ${r}`
-);
+list('planText',
+exercises.filter(e=>e[1]===profile.equipment).slice(0,4),
+e=>`${e[0]} — ${n} × ${r}`);
 
-let p=document.createElement('p');
-
-p.textContent=
-'Proposta: 2 giorni non consecutivi alla settimana, carico confortevole e tecnica controllata.';
-
+const p=document.createElement('p');
+p.textContent='Due sedute non consecutive alla settimana. Usa carichi confortevoli e interrompi in caso di dolore.';
 q('planText').prepend(p);
 }
 
 function start(s){
 clearInterval(clock);
-
-let end=Date.now()+s*1000;
+const end=Date.now()+s*1000;
 
 function tick(){
-let t=Math.max(0,Math.ceil((end-Date.now())/1000));
+const t=Math.max(0,Math.ceil((end-Date.now())/1000));
 
 q('timer').textContent=t?
 `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`:
 'Finito!';
 
-if(!t)clearInterval(clock);
+if(!t){
+clearInterval(clock);
+if(navigator.vibrate)navigator.vibrate(200);
+}
 }
 
 clock=setInterval(tick,250);
@@ -542,110 +1295,40 @@ q('timer').textContent='00:00';
 }
 
 function coach(){
-
-if(!profile.name){
-q('coachText').textContent=
-'Completa il profilo per ricevere suggerimenti.';
-return;
-}
-
-q('coachText').textContent=
+q('coachText').textContent=profile.name?
 `${profile.name}, ${
 profile.level==='Principiante'?
-'inizia con due sedute leggere non consecutive.':
-'aumenta il carico solo quando la tecnica resta stabile.'
-} ${
-profile.goal==='Forza'?
-'Concediti recupero sufficiente tra le serie.':
-'Privilegia costanza e recupero.'
-}`;
+'inizia con sedute leggere e non consecutive.':
+'aumenta gradualmente la difficoltà mantenendo una buona tecnica.'
+} Privilegia costanza, sonno e recupero.`:
+'Completa il profilo per ricevere suggerimenti.';
 }
 
-function render(){
-
-q('welcome').textContent=
-profile.name?'Ciao, '+profile.name:
-'Il tuo percorso fitness';
-
-q('waterText').textContent=
-(water.date===day()?water.value:0).toFixed(2)+' L';
-
-q('summary').textContent=
-workouts.filter(w=>w.date===day()).length+
-' esercizi registrati oggi';
-
-list(
-'workoutsText',
-[...workouts].reverse(),
-w=>`${w.date} · ${w.name}: ${w.sets} × ${w.reps}, ${w.load} kg`
-);
-
-let daily=meals.filter(m=>m.date===day());
-
-q('totals').textContent=
-['calories','protein','carbs','fat'].map((k,i)=>
-Math.round(daily.reduce(
-(s,m)=>s+Number(m[k]||0),0
-))+[' kcal',' g P',' g C',' g G'][i]
-).join(' · ');
-
-list(
-'mealsText',
-daily,
-m=>`${m.name} · ${m.calories} kcal`
-);
-
-let t=profile.age?
-Math.round(
-(10*profile.weight+
-6.25*profile.height-
-5*profile.age+
-(profile.sex==='m'?5:-161))
-*profile.activity
-):0;
-
-q('target').textContent=t>0?
-`${t} kcal/giorno. Esempio ripartizione: ${
-Math.round(t*.2/4)
-} g proteine, ${
-Math.round(t*.5/4)
-} g carboidrati, ${
-Math.round(t*.3/9)
-} g grassi.`:
-'Completa il profilo per una stima.';
-
-list(
-'weightsText',
-[...weights].reverse(),
-w=>`${w.date} · ${w.weight} kg`
-);
-
-let vals=weights.slice(-20).map(w=>Number(w.weight));
-
+function graph(){
 q('graph').replaceChildren();
 
-if(vals.length>1){
+const vals=weights.slice(-20).map(w=>Number(w.weight));
 
-let lo=Math.min(...vals)-1;
-let hi=Math.max(...vals)+1;
+if(vals.length<2)return;
 
-let svg=document.createElementNS(
+const lo=Math.min(...vals)-1;
+const hi=Math.max(...vals)+1;
+
+const svg=document.createElementNS(
 'http://www.w3.org/2000/svg','svg'
 );
 
 svg.setAttribute('viewBox','0 0 300 130');
-svg.setAttribute('aria-label','Grafico del peso');
+svg.setAttribute('aria-label','Andamento peso corporeo');
 
-let line=document.createElementNS(
+const line=document.createElementNS(
 svg.namespaceURI,'polyline'
 );
 
-line.setAttribute(
-'points',
+line.setAttribute('points',
 vals.map((v,i)=>
 `${10+i*280/(vals.length-1)},${120-(v-lo)*110/(hi-lo)}`
-).join(' ')
-);
+).join(' '));
 
 line.setAttribute('fill','none');
 line.setAttribute('stroke','#b7fa32');
@@ -655,12 +1338,50 @@ svg.append(line);
 q('graph').append(svg);
 }
 
-list(
-'calendarText',
-[...calendar].sort((a,b)=>a.date.localeCompare(b.date)),
-c=>`${c.date} · ${c.name}`
-);
+function render(){
+q('welcome').textContent=profile.name?
+'Ciao, '+profile.name:'Il tuo percorso fitness';
 
+q('waterText').textContent=
+(water.date===day()?water.value:0).toFixed(2)+' L';
+
+q('summary').textContent=
+workouts.filter(w=>w.date===day()).length+
+' esercizi registrati oggi';
+
+const daily=dailyTotals();
+
+q('homeKcal').textContent=Math.round(daily.calories);
+q('dailyKcal').textContent=Math.round(daily.calories)+' kcal';
+
+rating('dailyRating',daily);
+
+const t=profile.age?
+Math.round(
+(10*profile.weight+
+6.25*profile.height-
+5*profile.age+
+(profile.sex==='m'?5:-161))
+*profile.activity
+):0;
+
+q('target').textContent=t>0?
+'Fabbisogno stimato: '+t+' kcal/giorno':
+'Completa il profilo per una stima.';
+
+list('workoutsText',[...workouts].reverse(),
+w=>`${w.date} · ${w.name}: ${w.sets} × ${w.reps}, ${w.load} kg`);
+
+list('weightsText',[...weights].reverse(),
+w=>`${w.date} · ${w.weight} kg`);
+
+list('calendarText',
+[...calendar].sort((a,b)=>a.date.localeCompare(b.date)),
+c=>`${c.date} · ${c.name}`);
+
+graph();
+renderBasket();
+renderDiary();
 coach();
 }
 
@@ -673,7 +1394,7 @@ q('pf').elements[k].value=v;
 q('pf').onsubmit=e=>{
 e.preventDefault();
 
-let v=Object.fromEntries(new FormData(e.target));
+const v=Object.fromEntries(new FormData(e.target));
 
 if(save('profile',v)){
 profile=v;
@@ -683,20 +1404,15 @@ go('home');
 
 for(const [id,key,arr] of [
 ['wf','workouts',workouts],
-['ff','meals',meals],
 ['bf','weights',weights],
 ['cf','calendar',calendar]
 ]){
-
 q(id).onsubmit=e=>{
 e.preventDefault();
 
-let v=Object.fromEntries(new FormData(e.target));
+const v=Object.fromEntries(new FormData(e.target));
 
-for(const k of [
-'sets','reps','load','calories',
-'protein','carbs','fat','weight'
-]){
+for(const k of ['sets','reps','load','weight']){
 if(k in v)v[k]=Number(v[k]);
 }
 
@@ -711,14 +1427,19 @@ render();
 }
 
 function deleteData(){
-if(confirm('Eliminare tutti i dati FITNEX da questo browser?')){
+if(confirm('Eliminare tutti i dati FITNEX locali?')){
 Object.keys(localStorage)
 .filter(k=>k.startsWith('fitnex_'))
 .forEach(k=>localStorage.removeItem(k));
+
 location.reload();
 }
 }
 
+q('diaryDate').value=isoDay();
+
+categories();
+renderCatalog();
 library();
 render();
 
@@ -726,7 +1447,6 @@ if('serviceWorker' in navigator){
 navigator.serviceWorker.register('./sw.js')
 .catch(console.warn);
 }
-
 </script>
 </body>
 </html>
