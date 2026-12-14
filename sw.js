@@ -1,5 +1,5 @@
 
-const CACHE = 'fitnex-v10';
+const CACHE = 'fitnex-v11';
 
 const FILES = [
   './',
