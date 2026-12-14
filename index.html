@@ -2359,5 +2359,1193 @@ draw();
 </script>
 <!-- FINE FITNEX 0.5 -->
 
+<!-- FITNEX 0.5.1 - SCHEDE AVANZATE -->
+<style>
+#fx05{display:none!important}
+#fx051{color:#fff}
+#fx051 *{box-sizing:border-box}
+#fx051 [hidden]{display:none!important}
+#fx051 .panel{
+ background:linear-gradient(145deg,#242a22,#191d19);
+ border:1px solid #394235;
+ border-radius:20px;
+ padding:16px;
+ margin:13px 0;
+}
+#fx051 .flex{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+#fx051 .grow{flex:1;min-width:0}
+#fx051 .muted{color:#a5ada2;font-size:12px}
+#fx051 .item{
+ border-bottom:1px solid #424b3d;
+ padding:12px 0;
+}
+#fx051 .fields{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+#fx051 .fields label{font-size:12px}
+#fx051 input,#fx051 select{font-size:16px}
+#fx051 .small{
+ font-size:12px;
+ padding:9px;
+}
+#fx051 .grip{
+ background:#37492c;
+ color:#b7fa32;
+ min-width:48px;
+ min-height:48px;
+ font-size:25px;
+ touch-action:none;
+ user-select:none;
+}
+#fx051 .dragging{
+ outline:2px solid #b7fa32;
+ opacity:.7;
+}
+#fx051 .check{
+ width:25px;
+ height:25px;
+ accent-color:#b7fa32;
+}
+#fx051 .set{
+ padding:12px 0;
+ border-top:1px solid #424b3d;
+}
+#fx051 input::placeholder{
+ color:#a0a99b;
+ opacity:.65;
+}
+#fx051 .tag{
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:20px;
+ background:#34452a;
+ color:#b7fa32;
+ font-size:12px;
+ margin:4px 0;
+}
+#fx051 .buttons{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin-top:10px;
+}
+#fx051 .buttons button{font-size:12px;padding:10px}
+#fx051 .highlight{color:#b7fa32;font-weight:800}
+</style>
+
+<script>
+(function(){
+'use strict';
+
+const KEY='fitnex_training05';
+const section=document.getElementById('workout');
+if(!section)return;
+
+const uid=()=>Date.now().toString(36)+
+ Math.random().toString(36).slice(2,9);
+
+const copy=x=>JSON.parse(JSON.stringify(x));
+
+const el=(tag,text,cls)=>{
+ const n=document.createElement(tag);
+ if(text!==undefined&&text!==null)n.textContent=text;
+ if(cls)n.className=cls;
+ return n;
+};
+
+const button=(text,action,cls='')=>{
+ const b=el('button',text,cls);
+ b.type='button';
+ b.onclick=action;
+ return b;
+};
+
+const root=el('div');
+root.id='fx051';
+section.prepend(root);
+
+let db;
+try{
+ db={
+  library:[],
+  templates:[],
+  history:[],
+  active:null,
+  ...JSON.parse(localStorage.getItem(KEY)||'{}')
+ };
+}catch{
+ db={library:[],templates:[],history:[],active:null};
+}
+
+for(const k of ['library','templates','history']){
+ if(!Array.isArray(db[k]))db[k]=[];
+}
+
+function persist(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(db));
+  return true;
+ }catch{
+  alert('Salvataggio non riuscito. Controlla la memoria.');
+  return false;
+ }
+}
+
+function update(change){
+ const before=copy(db);
+ change();
+ if(!persist()){
+  db=before;
+  return false;
+ }
+ return true;
+}
+
+const base=[
+ ['Squat','Gambe','both'],
+ ['Panca piana','Petto','both'],
+ ['Stacco da terra','Schiena','both'],
+ ['Lat machine','Dorso','both'],
+ ['Rematore manubrio','Dorso','both'],
+ ['Military press','Spalle','both'],
+ ['Curl bicipiti','Bicipiti','both'],
+ ['Pushdown tricipiti','Tricipiti','both'],
+ ['Leg press','Gambe','both'],
+ ['Leg curl','Femorali','both'],
+ ['Affondi','Gambe','both'],
+ ['Plank','Core','time'],
+ ['Crunch','Addome','reps'],
+ ['Push-up','Petto','reps'],
+ ['Trazioni','Dorso','reps'],
+ ['Hip thrust','Glutei','both'],
+ ['Alzate laterali','Spalle','both'],
+ ['Calf raise','Polpacci','both'],
+ ['Chest press','Petto','both'],
+ ['Pulley basso','Dorso','both'],
+ ['Squat a corpo libero','Gambe','reps'],
+ ['Ponte glutei','Glutei','reps'],
+ ['Bird dog','Core','reps'],
+ ['Dead bug','Core','reps'],
+ ['Leg extension','Quadricipiti','both'],
+ ['Shoulder press','Spalle','both']
+].map((x,i)=>({
+ id:'base-'+i,
+ name:x[0],
+ muscle:x[1],
+ mode:x[2]
+}));
+
+const allExercises=()=>[...base,...db.library]
+ .sort((a,b)=>a.name.localeCompare(b.name,'it'));
+
+function blankSet(previous=null){
+ return {
+  id:uid(),
+  kg:'',
+  reps:'',
+  seconds:'',
+  done:false,
+  previous:previous?{
+   kg:previous.kg??'',
+   reps:previous.reps??'',
+   seconds:previous.seconds??''
+  }:null
+ };
+}
+
+function newExercise(e){
+ return {
+  id:uid(),
+  name:e.name,
+  muscle:e.muscle||'',
+  mode:e.mode||'both',
+  rest:90,
+  sets:[blankSet(),blankSet(),blankSet()]
+ };
+}
+
+function normalizedExercise(ex){
+ return {
+  id:ex.id||uid(),
+  name:ex.name||'Esercizio',
+  muscle:ex.muscle||'',
+  mode:ex.mode||'both',
+  rest:ex.rest??90,
+  sets:Array.isArray(ex.sets)?ex.sets:[]
+ };
+}
+
+function lastResult(template){
+ const matches=db.history.filter(h=>{
+  if(h.templateId&&h.templateId===template.id)return true;
+  return h.name===template.name;
+ });
+
+ return matches.length?
+  matches[matches.length-1]:null;
+}
+
+function freshExercises(template,previous){
+ return template.exercises.map((original,i)=>{
+  const ex=normalizedExercise(original);
+
+  let old=previous?.exercises?.[i];
+
+  if(old?.name!==ex.name){
+   old=previous?.exercises?.find(x=>x.name===ex.name);
+  }
+
+  return {
+   id:uid(),
+   name:ex.name,
+   muscle:ex.muscle,
+   mode:ex.mode,
+   rest:ex.rest,
+   sets:ex.sets.map((s,j)=>
+    blankSet(old?.sets?.[j]||s.previous||null)
+   )
+  };
+ });
+}
+
+let view='home';
+let selectedId=null;
+let restEnd=0;
+let restClock=null;
+
+function panel(title){
+ const p=el('div',null,'panel');
+ if(title)p.append(el('h2',title));
+ return p;
+}
+
+function title(text){
+ root.replaceChildren();
+ const r=el('div',null,'flex');
+ r.append(el('h1',text,'grow'));
+
+ if(view!=='home'){
+  r.append(button('← Indietro',()=>{
+   view='home';
+   draw();
+  },'secondary small'));
+ }
+
+ root.append(r);
+}
+
+function numberField(label,value,placeholder,change){
+ const w=el('label',label);
+ const i=el('input');
+
+ i.type='number';
+ i.min='0';
+ i.step='any';
+ i.inputMode='decimal';
+ i.value=value??'';
+ i.placeholder=placeholder??'—';
+
+ i.oninput=()=>{
+  if(i.value===''||
+    (Number.isFinite(Number(i.value))&&Number(i.value)>=0)){
+   change(i.value);
+  }
+ };
+
+ w.append(i);
+ return w;
+}
+
+function modeField(current,change){
+ const w=el('label','Tipo di esercizio');
+ const s=el('select');
+
+ [
+  ['both','Kg e ripetizioni'],
+  ['kg','Solo kg'],
+  ['reps','Solo ripetizioni'],
+  ['time','Durata in secondi']
+ ].forEach(([v,t])=>s.add(new Option(t,v)));
+
+ s.value=current;
+ s.onchange=()=>change(s.value);
+ w.append(s);
+ return w;
+}
+
+function createTemplate(){
+ const name=prompt('Nome della nuova scheda','Nuova scheda');
+ if(!name?.trim())return;
+
+ const t={
+  id:uid(),
+  name:name.trim(),
+  exercises:[],
+  created:new Date().toISOString()
+ };
+
+ if(update(()=>db.templates.push(t))){
+  selectedId=t.id;
+  view='template';
+  draw();
+ }
+}
+
+function duplicateTemplate(t){
+ const name=prompt('Nome della copia',t.name+' - Copia');
+ if(!name?.trim())return;
+
+ const duplicated=copy(t);
+ duplicated.id=uid();
+ duplicated.name=name.trim();
+ duplicated.created=new Date().toISOString();
+
+ duplicated.exercises.forEach(e=>{
+  e.id=uid();
+  e.sets.forEach(s=>s.id=uid());
+ });
+
+ if(update(()=>db.templates.push(duplicated))){
+  selectedId=duplicated.id;
+  view='template';
+  draw();
+ }
+}
+
+function startTemplate(t){
+ if(db.active&&!confirm(
+  'Hai una seduta in corso. Vuoi sostituirla?'
+ ))return;
+
+ const previous=lastResult(t);
+
+ const active={
+  id:uid(),
+  templateId:t.id,
+  name:t.name,
+  started:new Date().toISOString(),
+  exercises:freshExercises(t,previous)
+ };
+
+ if(update(()=>{db.active=active})){
+  view='session';
+  draw();
+ }
+}
+
+function startEmpty(){
+ if(db.active&&!confirm(
+  'Sostituire la seduta in corso?'
+ ))return;
+
+ const active={
+  id:uid(),
+  name:'Allenamento libero',
+  started:new Date().toISOString(),
+  exercises:[]
+ };
+
+ if(update(()=>{db.active=active})){
+  view='session';
+  draw();
+ }
+}
+
+function home(){
+ title('Le mie schede');
+
+ const intro=panel('Schede Allenamento');
+ intro.append(el('p',
+  'Apri una scheda per vedere e modificare esercizi, serie, valori e recuperi.',
+  'muted'
+ ));
+
+ const actions=el('div',null,'buttons');
+ actions.append(button('＋ Crea scheda',createTemplate));
+ actions.append(button('Allenamento libero',startEmpty,'secondary'));
+
+ if(db.active){
+  actions.append(button('▶ Riprendi seduta',()=>{
+   view='session';
+   draw();
+  }));
+ }
+
+ intro.append(actions);
+ root.append(intro);
+
+ const templates=panel('Schede salvate');
+
+ if(!db.templates.length){
+  templates.append(el('p',
+   'Non hai ancora schede. Premi "Crea scheda".',
+   'muted'
+  ));
+ }
+
+ [...db.templates].reverse().forEach(t=>{
+  const r=el('div',null,'item');
+
+  r.append(el('h3',t.name));
+  r.append(el('span',
+   t.exercises.length+' esercizi','tag'
+  ));
+
+  const buttons=el('div',null,'buttons');
+
+  buttons.append(button('Apri scheda',()=>{
+   selectedId=t.id;
+   view='template';
+   draw();
+  },'secondary'));
+
+  buttons.append(button('▶ Allenati',()=>{
+   startTemplate(t);
+  }));
+
+  buttons.append(button('Duplica',()=>{
+   duplicateTemplate(t);
+  },'secondary'));
+
+  buttons.append(button('Elimina',()=>{
+   if(!confirm('Eliminare questa scheda?'))return;
+   if(update(()=>{
+    db.templates=db.templates.filter(x=>x.id!==t.id);
+   }))draw();
+  },'danger'));
+
+  r.append(buttons);
+  templates.append(r);
+ });
+
+ root.append(templates);
+
+ const history=panel('Storico allenamenti');
+
+ if(!db.history.length){
+  history.append(el('p','Nessuna seduta completata.','muted'));
+ }
+
+ [...db.history].reverse().forEach(h=>{
+  const r=el('div',null,'item');
+  r.append(el('strong',h.name));
+  r.append(el('p',
+   h.finished?
+    new Date(h.finished).toLocaleString('it-IT'):
+    'Data non disponibile',
+   'muted'
+  ));
+
+  const buttons=el('div',null,'buttons');
+
+  buttons.append(button('Risultati',()=>{
+   selectedId=h.id;
+   view='result';
+   draw();
+  },'secondary'));
+
+  buttons.append(button('Ripeti',()=>{
+   if(db.active&&!confirm(
+    'Sostituire la seduta in corso?'
+   ))return;
+
+   const source={
+    id:h.templateId||uid(),
+    name:h.name,
+    exercises:h.exercises
+   };
+
+   const active={
+    id:uid(),
+    templateId:h.templateId||null,
+    name:h.name,
+    started:new Date().toISOString(),
+    exercises:freshExercises(source,h)
+   };
+
+   if(update(()=>{db.active=active})){
+    view='session';
+    draw();
+   }
+  }));
+
+  r.append(buttons);
+  history.append(r);
+ });
+
+ root.append(history);
+
+ const lib=panel('Libreria esercizi');
+
+ const name=el('input');
+ name.placeholder='Nome nuovo esercizio';
+
+ const muscle=el('input');
+ muscle.placeholder='Gruppo muscolare';
+
+ const mode=el('select');
+ [
+  ['both','Kg e ripetizioni'],
+  ['kg','Solo kg'],
+  ['reps','Solo ripetizioni'],
+  ['time','Durata']
+ ].forEach(([v,t])=>mode.add(new Option(t,v)));
+
+ lib.append(name,muscle,mode);
+
+ lib.append(button('＋ Salva nella libreria',()=>{
+  const n=name.value.trim();
+  if(!n)return;
+
+  if(allExercises().some(e=>
+   e.name.toLowerCase()===n.toLowerCase()
+  )){
+   alert('Esercizio già presente.');
+   return;
+  }
+
+  if(update(()=>db.library.push({
+   id:uid(),
+   name:n,
+   muscle:muscle.value.trim(),
+   mode:mode.value,
+   custom:true
+  })))draw();
+ }));
+
+ const search=el('input');
+ search.placeholder='Cerca esercizio';
+ lib.append(search);
+
+ const results=el('div');
+ lib.append(results);
+
+ function renderLibrary(){
+  results.replaceChildren();
+  const term=search.value.toLowerCase();
+
+  allExercises().filter(e=>
+   (e.name+' '+e.muscle).toLowerCase().includes(term)
+  ).forEach(e=>{
+   const r=el('div',null,'item flex');
+   const info=el('div',null,'grow');
+   info.append(
+    el('strong',e.name),
+    el('div',e.muscle,'muted')
+   );
+   r.append(info);
+
+   if(e.custom){
+    r.append(button('Elimina',()=>{
+     if(!confirm('Rimuovere dalla libreria?'))return;
+     if(update(()=>{
+      db.library=db.library.filter(x=>x.id!==e.id);
+     }))renderLibrary();
+    },'danger small'));
+   }
+
+   results.append(r);
+  });
+ }
+
+ search.oninput=renderLibrary;
+ renderLibrary();
+ root.append(lib);
+
+ const legacy=panel('Diario originale 0.4');
+ const old=document.getElementById('workoutsText');
+
+ if(old){
+  const c=old.cloneNode(true);
+  c.removeAttribute('id');
+  legacy.append(c);
+ }else{
+  legacy.append(el('p','Nessun dato precedente.','muted'));
+ }
+
+ root.append(legacy);
+}
+
+function addExercisePicker(target,change){
+ const p=panel('＋ Aggiungi esercizio');
+
+ const search=el('input');
+ search.placeholder='Cerca nella libreria';
+ p.append(search);
+
+ const results=el('div');
+ p.append(results);
+
+ function render(){
+  results.replaceChildren();
+  const term=search.value.toLowerCase();
+
+  allExercises().filter(e=>
+   (e.name+' '+e.muscle).toLowerCase().includes(term)
+  ).forEach(e=>{
+   const r=el('div',null,'item flex');
+   r.append(el('span',e.name,'grow'));
+   r.append(button('＋',()=>{
+    if(update(()=>target.push(newExercise(e)))){
+     change();
+    }
+   },'small'));
+   results.append(r);
+  });
+ }
+
+ search.oninput=render;
+ render();
+
+ const custom=el('input');
+ custom.placeholder='Oppure crea un nuovo esercizio';
+ p.append(custom);
+
+ p.append(button('Crea e aggiungi',()=>{
+  const name=custom.value.trim();
+  if(!name)return;
+
+  let exercise=allExercises().find(e=>
+   e.name.toLowerCase()===name.toLowerCase()
+  );
+
+  if(update(()=>{
+   if(!exercise){
+    exercise={
+     id:uid(),name,muscle:'',
+     mode:'both',custom:true
+    };
+    db.library.push(exercise);
+   }
+   target.push(newExercise(exercise));
+  }))change();
+ }));
+
+ root.append(p);
+}
+
+function moveExercise(arr,from,to){
+ if(to<0||to>=arr.length||to===from)return;
+
+ if(update(()=>{
+  const [e]=arr.splice(from,1);
+  arr.splice(to,0,e);
+ }))draw();
+}
+
+function attachDrag(grip,card,arr,index){
+ let active=false;
+ let lastY=0;
+
+ grip.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+
+  active=true;
+  lastY=e.clientY;
+  grip.setPointerCapture(e.pointerId);
+  card.classList.add('dragging');
+  e.preventDefault();
+ });
+
+ grip.addEventListener('pointermove',e=>{
+  if(active)lastY=e.clientY;
+ });
+
+ grip.addEventListener('pointerup',()=>{
+  if(!active)return;
+  active=false;
+  card.classList.remove('dragging');
+
+  const cards=[...root.querySelectorAll(
+   '[data-training-exercise]'
+  )];
+
+  let closest=index;
+  let distance=Infinity;
+
+  cards.forEach((c,i)=>{
+   const r=c.getBoundingClientRect();
+   const d=Math.abs(lastY-(r.top+r.height/2));
+
+   if(d<distance){
+    closest=i;
+    distance=d;
+   }
+  });
+
+  moveExercise(arr,index,closest);
+ });
+
+ grip.addEventListener('pointercancel',()=>{
+  active=false;
+  card.classList.remove('dragging');
+ });
+}
+
+function exerciseEditor(ex,index,arr,isSession){
+ const card=panel();
+ card.dataset.trainingExercise=ex.id;
+
+ const top=el('div',null,'flex');
+ top.append(el('strong',
+  (index+1)+'. '+ex.name,'grow'
+ ));
+
+ const grip=button('⠿',()=>{},'grip');
+ grip.title='Trascina per cambiare ordine';
+ top.append(grip);
+ card.append(top);
+
+ const settings=el('div',null,'fields');
+
+ settings.append(modeField(ex.mode,v=>{
+  if(update(()=>{ex.mode=v}))draw();
+ }));
+
+ settings.append(numberField(
+  'Recupero (secondi)',ex.rest,'90',v=>{
+   update(()=>{ex.rest=v===''?0:Number(v)});
+  }
+ ));
+
+ card.append(settings);
+
+ if(isSession){
+  card.append(button('▶ Avvia recupero',()=>{
+   startRest(ex.rest);
+  },'secondary small'));
+ }
+
+ ex.sets.forEach((s,i)=>{
+  const row=el('div',null,'set');
+
+  const head=el('div',null,'flex');
+  head.append(el('strong','Serie '+(i+1),'grow'));
+
+  if(isSession){
+   const check=el('input',null,'check');
+   check.type='checkbox';
+   check.checked=!!s.done;
+   check.setAttribute('aria-label','Serie completata');
+
+   check.onchange=()=>{
+    update(()=>{s.done=check.checked});
+   };
+
+   head.append(check);
+  }
+
+  head.append(button('✕',()=>{
+   if(!confirm('Eliminare questa serie?'))return;
+   if(update(()=>ex.sets.splice(i,1)))draw();
+  },'danger small'));
+
+  row.append(head);
+
+  const fields=el('div',null,'fields');
+
+  function valueField(label,key){
+   const previous=s.previous?.[key];
+
+   fields.append(numberField(
+    label,
+    s[key],
+    isSession&&previous!==undefined&&previous!==''?
+     String(previous):'—',
+    v=>update(()=>{s[key]=v})
+   ));
+  }
+
+  if(ex.mode==='both'||ex.mode==='kg'){
+   valueField('Peso kg','kg');
+  }
+
+  if(ex.mode==='both'||ex.mode==='reps'){
+   valueField('Ripetizioni','reps');
+  }
+
+  if(ex.mode==='time'){
+   valueField('Durata secondi','seconds');
+  }
+
+  row.append(fields);
+  card.append(row);
+ });
+
+ const actions=el('div',null,'buttons');
+
+ actions.append(button('＋ Serie',()=>{
+  if(update(()=>ex.sets.push(blankSet())))draw();
+ }));
+
+ actions.append(button('Rinomina',()=>{
+  const name=prompt('Nome esercizio',ex.name);
+  if(name?.trim()&&update(()=>{
+   ex.name=name.trim();
+  }))draw();
+ },'secondary'));
+
+ actions.append(button('↑',()=>{
+  moveExercise(arr,index,index-1);
+ },'secondary'));
+
+ actions.append(button('↓',()=>{
+  moveExercise(arr,index,index+1);
+ },'secondary'));
+
+ actions.append(button('Elimina',()=>{
+  if(!confirm('Eliminare questo esercizio?'))return;
+  if(update(()=>arr.splice(index,1)))draw();
+ },'danger'));
+
+ card.append(actions);
+ root.append(card);
+ attachDrag(grip,card,arr,index);
+}
+
+function template(){
+ const t=db.templates.find(x=>x.id===selectedId);
+
+ if(!t){
+  view='home';
+  home();
+  return;
+ }
+
+ title('Dettagli scheda');
+
+ const info=panel('Modifica scheda');
+
+ const name=el('input');
+ name.value=t.name;
+ name.maxLength=80;
+ name.oninput=()=>{
+  update(()=>{t.name=name.value});
+ };
+
+ info.append(name);
+ info.append(el('p',
+  'Qui modifichi la scheda per gli allenamenti futuri. Le sedute già registrate non cambiano.',
+  'muted'
+ ));
+
+ info.append(el('span',
+  t.exercises.length+' esercizi','tag'
+ ));
+
+ const actions=el('div',null,'buttons');
+
+ actions.append(button('▶ Inizia allenamento',()=>{
+  startTemplate(t);
+ }));
+
+ actions.append(button('Duplica scheda',()=>{
+  duplicateTemplate(t);
+ },'secondary'));
+
+ info.append(actions);
+ root.append(info);
+
+ if(!t.exercises.length){
+  root.append(el('p',
+   'Questa scheda è vuota. Aggiungi un esercizio.',
+   'muted'
+  ));
+ }
+
+ t.exercises.forEach((e,i)=>
+  exerciseEditor(e,i,t.exercises,false)
+ );
+
+ addExercisePicker(t.exercises,draw);
+}
+
+function startRest(seconds){
+ clearInterval(restClock);
+
+ restEnd=Date.now()+
+  Math.max(0,Number(seconds)||0)*1000;
+
+ function tick(){
+  const timer=document.getElementById('fx051timer');
+  const remaining=Math.max(
+   0,Math.ceil((restEnd-Date.now())/1000)
+  );
+
+  if(timer){
+   timer.textContent=
+    String(Math.floor(remaining/60)).padStart(2,'0')+
+    ':'+
+    String(remaining%60).padStart(2,'0');
+  }
+
+  if(remaining===0){
+   clearInterval(restClock);
+   restClock=null;
+   if(navigator.vibrate)navigator.vibrate(150);
+  }
+ }
+
+ tick();
+ if(restEnd>Date.now())restClock=setInterval(tick,250);
+}
+
+function stopRest(){
+ clearInterval(restClock);
+ restClock=null;
+ restEnd=0;
+ const timer=document.getElementById('fx051timer');
+ if(timer)timer.textContent='00:00';
+}
+
+function session(){
+ const s=db.active;
+
+ if(!s){
+  view='home';
+  home();
+  return;
+ }
+
+ title('Allenamento in corso');
+
+ const info=panel('La tua seduta');
+
+ const name=el('input');
+ name.value=s.name;
+ name.maxLength=80;
+ name.oninput=()=>{
+  update(()=>{s.name=name.value});
+ };
+
+ info.append(name);
+ info.append(el('p',
+  'I valori precedenti sono visibili in trasparenza nei campi vuoti. Puoi cambiare tutto durante la seduta.',
+  'muted'
+ ));
+
+ const completed=s.exercises.reduce(
+  (n,e)=>n+e.sets.filter(x=>x.done).length,0
+ );
+
+ info.append(el('span',
+  completed+' serie completate','tag'
+ ));
+
+ root.append(info);
+
+ s.exercises.forEach((e,i)=>
+  exerciseEditor(e,i,s.exercises,true)
+ );
+
+ addExercisePicker(s.exercises,draw);
+
+ const timer=panel('Timer recupero');
+ const display=el('div','00:00','number');
+ display.id='fx051timer';
+ timer.append(display);
+
+ const remaining=Math.max(
+  0,Math.ceil((restEnd-Date.now())/1000)
+ );
+
+ if(remaining){
+  display.textContent=
+   String(Math.floor(remaining/60)).padStart(2,'0')+
+   ':'+
+   String(remaining%60).padStart(2,'0');
+ }
+
+ const timerActions=el('div',null,'buttons');
+
+ [30,60,90,120].forEach(n=>{
+  timerActions.append(button(n+' s',()=>{
+   startRest(n);
+  },'secondary'));
+ });
+
+ timerActions.append(button('Stop',stopRest,'secondary'));
+ timer.append(timerActions);
+ root.append(timer);
+
+ const actions=panel('Salva allenamento');
+
+ actions.append(button('✓ Termina e salva',()=>{
+  if(!confirm('Terminare e salvare la seduta?'))return;
+
+  const record=copy(s);
+  record.finished=new Date().toISOString();
+
+  if(update(()=>{
+   db.history.push(record);
+   db.active=null;
+  })){
+   stopRest();
+   selectedId=record.id;
+   view='result';
+   draw();
+  }
+ }));
+
+ actions.append(button('Salva come nuova scheda',()=>{
+  const name=prompt('Nome nuova scheda',s.name);
+  if(!name?.trim())return;
+
+  const t={
+   id:uid(),
+   name:name.trim(),
+   created:new Date().toISOString(),
+   exercises:copy(s.exercises).map(e=>({
+    ...e,
+    id:uid(),
+    sets:e.sets.map(x=>({
+     ...x,id:uid(),done:false,previous:null
+    }))
+   }))
+  };
+
+  if(update(()=>db.templates.push(t))){
+   alert('Nuova scheda salvata.');
+  }
+ },'secondary'));
+
+ actions.append(button('← Torna alle schede',()=>{
+  view='home';
+  draw();
+ },'secondary'));
+
+ actions.append(button('Elimina seduta',()=>{
+  if(!confirm(
+   'Eliminare la seduta in corso?'
+  ))return;
+
+  if(update(()=>{db.active=null})){
+   stopRest();
+   view='home';
+   draw();
+  }
+ },'danger'));
+
+ root.append(actions);
+}
+
+function result(){
+ const h=db.history.find(x=>x.id===selectedId);
+
+ if(!h){
+  view='home';
+  home();
+  return;
+ }
+
+ title('Risultati');
+
+ const p=panel(h.name);
+
+ p.append(el('p',
+  h.finished?
+   new Date(h.finished).toLocaleString('it-IT'):
+   '',
+  'muted'
+ ));
+
+ let completed=0;
+
+ h.exercises.forEach(e=>{
+  p.append(el('h3',e.name));
+  p.append(el('p',
+   'Recupero: '+e.rest+' secondi','muted'
+  ));
+
+  e.sets.forEach((s,i)=>{
+   const values=[];
+
+   if(s.kg!=='')values.push(s.kg+' kg');
+   if(s.reps!=='')values.push(s.reps+' rip.');
+   if(s.seconds!=='')values.push(s.seconds+' s');
+
+   if(s.done)completed++;
+
+   p.append(el('div',
+    'Serie '+(i+1)+': '+
+    (values.join(' · ')||'non compilata')+
+    (s.done?' ✓':' ○ non confermata'),
+    'item'
+   ));
+  });
+ });
+
+ p.prepend(el('p',
+  completed+' serie completate','highlight'
+ ));
+
+ root.append(p);
+
+ const actions=panel('Usa questi risultati');
+
+ actions.append(button('Salva come scheda',()=>{
+  const name=prompt('Nome scheda',h.name);
+  if(!name?.trim())return;
+
+  const t={
+   id:uid(),
+   name:name.trim(),
+   created:new Date().toISOString(),
+   exercises:copy(h.exercises).map(e=>({
+    ...e,
+    id:uid(),
+    sets:e.sets.map(s=>({
+     ...s,id:uid(),done:false,previous:null
+    }))
+   }))
+  };
+
+  if(update(()=>db.templates.push(t))){
+   alert('Scheda salvata.');
+  }
+ }));
+
+ actions.append(button('↻ Ripeti allenamento',()=>{
+  if(db.active&&!confirm(
+   'Sostituire la seduta in corso?'
+  ))return;
+
+  const active={
+   id:uid(),
+   templateId:h.templateId||null,
+   name:h.name,
+   started:new Date().toISOString(),
+   exercises:freshExercises(h,h)
+  };
+
+  if(update(()=>{db.active=active})){
+   view='session';
+   draw();
+  }
+ },'secondary'));
+
+ root.append(actions);
+}
+
+function draw(){
+ if(view==='template')template();
+ else if(view==='session')session();
+ else if(view==='result')result();
+ else home();
+}
+
+draw();
+
+})();
+</script>
+<!-- FINE FITNEX 0.5.1 -->
+
 </body>
 </html>
