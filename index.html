@@ -3547,5 +3547,138 @@ draw();
 </script>
 <!-- FINE FITNEX 0.5.1 -->
 
+<!-- FITNEX 0.5.2 - ESERCIZI COMPATTI -->
+<style>
+#fx051 .panel[data-training-exercise]{
+  padding:0;
+  overflow:hidden;
+}
+#fx051 .fx-exercise-heading{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:16px;
+  cursor:pointer;
+  min-height:62px;
+  user-select:none;
+}
+#fx051 .fx-exercise-heading strong{
+  flex:1;
+  min-width:0;
+}
+#fx051 .fx-exercise-heading .fx-arrow{
+  color:#b7fa32;
+  font-size:20px;
+  transition:transform .2s;
+}
+#fx051 .fx-exercise-heading[aria-expanded="true"] .fx-arrow{
+  transform:rotate(180deg);
+}
+#fx051 .fx-exercise-details{
+  padding:0 16px 16px;
+  border-top:1px solid #394235;
+}
+#fx051 .fx-exercise-details[hidden]{
+  display:none!important;
+}
+</style>
+
+<script>
+(function(){
+  'use strict';
+
+  const root=document.getElementById('fx051');
+  if(!root)return;
+
+  const opened=new Set();
+
+  function compact(){
+    const cards=root.querySelectorAll(
+      '.panel[data-training-exercise]'
+    );
+
+    cards.forEach(card=>{
+      if(card.dataset.compactReady==='1')return;
+      card.dataset.compactReady='1';
+
+      const exerciseId=card.dataset.trainingExercise;
+      const originalHeader=card.firstElementChild;
+      if(!originalHeader)return;
+
+      const name=originalHeader.querySelector('strong');
+      const grip=originalHeader.querySelector('.grip');
+
+      const heading=document.createElement('div');
+      heading.className='fx-exercise-heading';
+      heading.setAttribute('role','button');
+      heading.setAttribute('tabindex','0');
+
+      if(name)heading.appendChild(name);
+
+      const arrow=document.createElement('span');
+      arrow.className='fx-arrow';
+      arrow.textContent='⌄';
+      heading.appendChild(arrow);
+
+      const details=document.createElement('div');
+      details.className='fx-exercise-details';
+
+      if(grip){
+        const gripRow=document.createElement('div');
+        gripRow.className='flex';
+        gripRow.style.justifyContent='flex-end';
+        gripRow.style.paddingTop='12px';
+        gripRow.appendChild(grip);
+        details.appendChild(gripRow);
+      }
+
+      while(card.firstChild){
+        details.appendChild(card.firstChild);
+      }
+
+      card.append(heading,details);
+
+      function setOpen(open){
+        details.hidden=!open;
+        heading.setAttribute(
+          'aria-expanded',String(open)
+        );
+        if(open)opened.add(exerciseId);
+        else opened.delete(exerciseId);
+      }
+
+      setOpen(opened.has(exerciseId));
+
+      heading.addEventListener('click',()=>{
+        setOpen(details.hidden);
+      });
+
+      heading.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){
+          e.preventDefault();
+          setOpen(details.hidden);
+        }
+      });
+    });
+  }
+
+  const observer=new MutationObserver(()=>{
+    observer.disconnect();
+    compact();
+    observer.observe(root,{
+      childList:true,
+      subtree:false
+    });
+  });
+
+  compact();
+  observer.observe(root,{
+    childList:true,
+    subtree:false
+  });
+})();
+</script>
+<!-- FINE FITNEX 0.5.2 -->
+
 </body>
 </html>
