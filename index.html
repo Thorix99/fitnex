@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#101210">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>FITNEX 0.8 · Train. Track. Evolve.</title>
+<title>FITNEX 0.9 · Train. Track. Evolve.</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -4132,11 +4132,11 @@ update();
 </script>
 <!-- FINE FITNEX 0.7 -->
 
-<!-- FITNEX 0.8 - EVOLUTION LOCKER / 3D -->
+<!-- FITNEX 0.9 - HERO AVATAR / EVOLUTION LOCKER -->
 <style>
 #fx07-stage,#fx07-stage+div{display:none!important}
 #fx08-root{color:#f5f8f2}
-.fx08-scene{height:440px;position:relative;overflow:hidden;border:1px solid #536e38;border-radius:24px;background:radial-gradient(ellipse at 50% 30%,#3b5d31 0%,#1c2a20 45%,#0a110e 100%);touch-action:pan-y}
+.fx08-scene{height:440px;position:relative;overflow:hidden;border:1px solid #536e38;border-radius:24px;background:radial-gradient(ellipse at 50% 43%,#3b5429 0%,#22282a 43%,#0c1012 100%);touch-action:pan-y}
 .fx08-scene canvas{width:100%!important;height:100%!important;display:block;touch-action:none}
 .fx08-top{position:absolute;top:14px;left:14px;z-index:2;background:#101b12e8;border:1px solid #698d4b;border-radius:14px;padding:8px 12px;color:#b7fa32;font-size:12px;font-weight:800;pointer-events:none}
 .fx08-loader{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;color:#d9ebd0}
@@ -4189,7 +4189,7 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){co
 function workouts(){let db={};try{db=JSON.parse(localStorage.getItem('fitnex_training05')||'{}')||{}}catch(e){}
 const seen=new Set();return (Array.isArray(db.history)?db.history:[]).filter(h=>{if(!h||!h.finished)return false;const id=String(h.id||h.started||h.finished);if(seen.has(id))return false;seen.add(id);return Array.isArray(h.exercises)&&h.exercises.length>0}).length}
 const root=document.createElement('div');root.id='fx08-root';
-root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX EVOLUTION 3D</div><div class="fx08-loader" id="fx08-loader">Caricamento avatar 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
+root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 3D</div><div class="fx08-loader" id="fx08-loader">Caricamento avatar 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
 const oldStage=host.querySelector('.fx06-avatar-stage');if(oldStage)oldStage.hidden=true;
 const heading=host.querySelector('h1');if(heading)heading.insertAdjacentElement('afterend',root);else host.prepend(root);
 const content=root.querySelector('#fx08-content');let tab='locker';let renderer,scene,camera,figure,THREE,frame=0,rot=.25,zoom=8.7,modelReady=false;
@@ -4215,35 +4215,86 @@ const cylinder=(p,m,r1,r2,h,x,y,z,segments=24)=>mesh(p,new T.CylinderGeometry(r1
 const capsule=(p,m,r,len,x,y,z)=>mesh(p,new T.CapsuleGeometry(r,len,8,20),m,x,y,z);
 const limb=(p,m,a,b,r1,r2)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b);const obj=mesh(p,new T.CylinderGeometry(r1,r2,A.distanceTo(B),20),m,...A.clone().add(B).multiplyScalar(.5).toArray());obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.sub(A).normalize());return obj};
 const body=new T.Group();figure.add(body);
-// Silhouette atletica cartoon con volumi e profondità reali.
-sphere(body,pants,0,2.05,0,.57,.40,.32);const leftLeg=new T.Group(),rightLeg=new T.Group();body.add(leftLeg,rightLeg);
-for(const side of [-1,1]){const x=side*.29;const leg=side<0?leftLeg:rightLeg;limb(leg,pants,[x,1.98,0],[x*1.14,1.03,.04],.235,.19);sphere(leg,pants,x*1.14,1.02,.04,.205,.21,.205);limb(leg,pants,[x*1.14,1.03,.04],[x*1.15,.26,.08],.18,.13);sphere(leg,white,x*1.15,.19,.24,.25,.19,.46);const s=mesh(leg,new T.BoxGeometry(.52,.09,.75),sole,x*1.15,.055,.31);s.geometry.translate(0,0,.05)}
-const torso=sphere(body,shirt,0,3.04,0,.78,.96,.43);sphere(body,shirt,0,2.48,.01,.58,.36,.38);sphere(body,skin,0,3.94,0,.23,.26,.23);
+// FITNEX 0.9: atleta cartoon 3D premium ispirato al riferimento: fisico massiccio, capelli a ciuffo, completo antracite e dettagli lime.
+const seam=mat(0xa6f23a,.08,.42), suit=mat(0x25292a,.06,.82), suitShade=mat(0x161b1b,.05,.85), warmSkin=skin;
+const hip=sphere(body,suit,0,2.00,0,.60,.37,.37);
+for(const side of [-1,1]){
+ const x=side*.31;
+ const thigh=sphere(body,suit,x,1.56,.01,.30,.57,.32);
+ const knee=sphere(body,suit,x*1.04,1.06,.08,.25,.23,.26);
+ limb(body,suit,[x*1.04,1.08,.06],[x*1.08,.30,.13],.22,.16);
+ sphere(body,white,x*1.08,.19,.28,.26,.18,.47);
+ const shoe=mesh(body,new T.BoxGeometry(.52,.105,.77),suitShade,x*1.08,.06,.34);shoe.geometry.translate(0,0,.04);
+ const stripe=mesh(body,new T.BoxGeometry(.045,.72,.035),seam,x+side*.285,1.54,.18);stripe.rotation.z=-side*.04;
+}
+const torso=sphere(body,suit,0,3.10,0,.92,1.00,.49);
+sphere(body,suit,0,2.52,.0,.63,.36,.41);
+// Spalle enormi, petto scolpito, vita stretta: silhouette del personaggio di riferimento.
+for(const side of [-1,1]){
+ const x=side*.52;
+ sphere(body,suit,x,3.46,.23,.46,.39,.33);
+ const chest=sphere(body,suit,x*.82,3.31,.43,.43,.35,.15);
+ const piping=limb(body,seam,[side*.84,3.85,.13],[side*.56,3.63,.43],.024,.024);
+}
+sphere(body,warmSkin,0,4.01,0,.25,.25,.25);
+// Braccia incrociate sul petto, come nella foto; veri volumi 3D.
 const arms=new T.Group();body.add(arms);const hands=[];
-for(const side of [-1,1]){const a=side;const shoulder=[a*.77,3.62,0];const elbow=[a*1.05,2.85,.02];const wrist=[a*.99,2.2,.22];sphere(arms,shirt,...shoulder,.31,.31,.31);limb(arms,shirt,shoulder,elbow,.26,.225);sphere(arms,skin,...elbow,.225,.23,.22);limb(arms,skin,elbow,wrist,.19,.15);const hand=sphere(arms,skin,a*.99,2.11,.22,.19,.24,.16);hands.push({side:a,wrist,hand})}
-const head=new T.Group();head.position.y=4.24;body.add(head);sphere(head,skin,0,.28,.05,.51,.61,.45);sphere(head,skin,-.5,.27,.03,.10,.18,.12);sphere(head,skin,.5,.27,.03,.10,.18,.12);
-sphere(head,skin,0,.15,.46,.13,.19,.16);for(const x of [-.20,.20]){sphere(head,white,x,.34,.441,.14,.12,.052);sphere(head,eyes,x,.33,.495,.061,.078,.028);sphere(head,white,x-.018,.37,.52,.021,.023,.012);const brow=mesh(head,new T.BoxGeometry(.19,.035,.04),hair,x,.51,.47);brow.rotation.z=x<0?.12:-.12}
-const smile=mesh(head,new T.TorusGeometry(.14,.016,8,24,Math.PI),mat(0x8c4c43),0,.035,.469);smile.rotation.z=Math.PI;
-sphere(head,hair,0,.77,-.03,.52,.27,.46);for(let i=0;i<8;i++){const x=-.40+i*.115;sphere(head,hair,x,.72+Math.sin(i*.8)*.055,.33,.12,.16,.17)}
-const chestLogo=mesh(body,new T.BoxGeometry(.28,.11,.015),black,0,3.15,.425);
+for(const side of [-1,1]){
+ const a=side,shoulder=[a*.99,3.56,.03],elbow=[a*1.11,2.99,.40],wrist=[-a*.37,3.12,.77];
+ sphere(arms,suit,...shoulder,.39,.39,.36);
+ limb(arms,suit,shoulder,elbow,.31,.285);
+ sphere(arms,warmSkin,...elbow,.29,.29,.29);
+ limb(arms,warmSkin,elbow,wrist,.255,.205);
+ const hand=sphere(arms,warmSkin,...wrist,.23,.17,.22);
+ hands.push({side:a,wrist,hand});
+}
+// Collo, mascella marcata, orecchie e volto sorridente.
+const head=new T.Group();head.position.y=4.26;body.add(head);
+sphere(head,warmSkin,0,.29,.05,.55,.63,.47);
+sphere(head,warmSkin,0,-.045,.16,.44,.28,.37);
+for(const side of [-1,1])sphere(head,warmSkin,side*.54,.28,.01,.12,.19,.14);
+sphere(head,warmSkin,0,.14,.51,.145,.20,.16);
+for(const x of [-.21,.21]){
+ sphere(head,white,x,.36,.465,.145,.127,.065);
+ sphere(head,eyes,x,.35,.527,.065,.078,.028);
+ sphere(head,white,x-.02,.39,.551,.022,.023,.012);
+ const brow=mesh(head,new T.BoxGeometry(.21,.045,.055),hair,x,.54,.49);brow.rotation.z=x<0?.12:-.12;
+}
+const smile=mesh(head,new T.TorusGeometry(.18,.022,10,32,Math.PI),mat(0x7d3935),0,.005,.49);smile.rotation.z=Math.PI;
+sphere(head,white,0,-.045,.507,.13,.033,.015);
+// Acconciatura alta a ciuffi scolpiti, non una semplice calotta.
+sphere(head,hair,0,.76,-.065,.55,.25,.47);
+for(let i=0;i<9;i++){
+ const x=-.40+i*.10;
+ const tuft=sphere(head,hair,x,.89+Math.sin(i*.62)*.10,.15,.13,.28+(i%3)*.035,.16);
+ tuft.rotation.z=-.22-(i/9)*.35;
+}
+for(let i=0;i<4;i++){
+ const tuft=sphere(head,hair,-.13+i*.11,1.06+(3-i)*.035,.21,.115,.26,.14);
+ tuft.rotation.z=-.37;
+}
+// Profilature verdi sul completo e piccolo marchio centrale.
+const collar=mesh(body,new T.TorusGeometry(.265,.025,8,36),seam,0,3.91,.04);collar.rotation.x=Math.PI/2;
+const waistLine=mesh(body,new T.TorusGeometry(.565,.025,8,48),seam,0,2.28,.0);waistLine.rotation.x=Math.PI/2;
+const chestLogo=mesh(body,new T.BoxGeometry(.19,.095,.023),seam,0,3.43,.585);
 const gears=new T.Group();body.add(gears);
 const outfit=new T.Group();body.add(outfit);
 const skinColors={light:0xf2c69c,medium:0xd99b6f,dark:0x956044},hairColors={dark:0x29221d,brown:0x68412b,blond:0xd3a553},shirtColors={lime:0xb7fa32,blue:0x62c8ee,pink:0xf28fbc};
-function equipment(){gears.clear();outfit.clear();skin.color.setHex(skinColors[state.skin]||skinColors.medium);hair.color.setHex(hairColors[state.hair]||hairColors.dark);shirt.color.setHex(shirtColors[state.shirt]||shirtColors.lime);
-const n=workouts();torso.scale.x=.78+Math.min(.15,n*.004);const active=Object.values(state.equipped);
-if(active.includes('tank')){shirt.color.setHex(0x111d1b);sphere(outfit,lime,0,3.05,.405,.38,.35,.035)}
-if(active.includes('hoodie')){shirt.color.setHex(0x222b26);sphere(outfit,black,0,3.72,-.27,.62,.48,.30);sphere(outfit,lime,0,3.0,.426,.25,.15,.018)}
+function equipment(){gears.clear();outfit.clear();skin.color.setHex(skinColors[state.skin]||skinColors.medium);hair.color.setHex(hairColors[state.hair]||hairColors.dark);shirt.color.setHex(0x25292a);
+const n=workouts();torso.scale.x=.92+Math.min(.08,n*.002);const active=Object.values(state.equipped);
+if(active.includes('tank')){shirt.color.setHex(0x111d1b);sphere(outfit,lime,0,3.05,.485,.38,.35,.018)}
+if(active.includes('hoodie')){shirt.color.setHex(0x222b26);sphere(outfit,black,0,3.72,-.27,.62,.48,.30);sphere(outfit,lime,0,3.0,.49,.25,.15,.018)}
 if(active.includes('cap')){const cap=mat(0x151d1b);sphere(gears,cap,0,5.04,.02,.55,.18,.49);const brim=sphere(gears,cap,0,4.92,.47,.49,.055,.36);brim.rotation.x=-.14;sphere(gears,lime,0,5.06,.48,.095,.075,.025)}
 if(active.includes('belt')){cylinder(gears,black,.55,.55,.19,0,2.40,0);mesh(gears,new T.BoxGeometry(.23,.18,.07),steel,0,2.4,.53)}
-for(const hand of hands){const x=hand.side*.99;const y=2.22;
-if(active.includes('wrist'))cylinder(gears,lime,.205,.205,.22,x,y,.20);
-if(active.includes('gloves'))sphere(gears,black,x,2.11,.22,.205,.25,.18);
-if(active.includes('band')){for(let j=0;j<3;j++)cylinder(gears,mat(0x263e2b),.209,.209,.05,x,y-.08+j*.08,.20)}}
+for(const hand of hands){const x=hand.wrist[0];const y=hand.wrist[1];
+if(active.includes('wrist'))cylinder(gears,lime,.205,.205,.22,x,y,.77);
+if(active.includes('gloves'))sphere(gears,black,x,y,.77,.205,.19,.20);
+if(active.includes('band')){for(let j=0;j<3;j++)cylinder(gears,mat(0x263e2b),.209,.209,.05,x,y-.08+j*.08,.77)}}
 const held=state.equipped.hand;
-if(held==='dumbbell'){const x=1.0;const g=new T.Group();g.position.set(x,2.08,.40);g.rotation.z=-.12;gears.add(g);cylinder(g,steel,.07,.07,.75,0,0,0);for(const y of [-.32,-.22,.22,.32])cylinder(g,rubber,.28,.28,.09,0,y,0);}
-if(held==='plates'){const disc=cylinder(gears,rubber,.48,.48,.15,1.0,2.05,.49,48);disc.rotation.x=Math.PI/2;const hub=cylinder(gears,steel,.13,.13,.17,1.0,2.05,.49);hub.rotation.x=Math.PI/2}
-if(held==='barbell'){const g=new T.Group();g.position.set(0,2.1,.62);g.rotation.z=.05;gears.add(g);const rod=cylinder(g,steel,.06,.06,3.2,0,0,0);rod.rotation.z=Math.PI/2;for(const x of [-1.25,1.25]){for(const dx of [-.12,.12]){const disc=cylinder(g,rubber,.41,.41,.12,x+dx,0,0,48);disc.rotation.z=Math.PI/2}const lock=cylinder(g,steel,.16,.16,.12,x+(x>0?.23:-.23),0,0);lock.rotation.z=Math.PI/2}}
-if(held==='elastic'){const points=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI*2;points.push(new T.Vector3(Math.cos(t)*.55+1.0,2.08+Math.sin(t)*.70,.47))}const tube=new T.TubeGeometry(new T.CatmullRomCurve3(points,true),64,.035,8,true);mesh(gears,tube,lime)}
+if(held==='dumbbell'){const x=1.0;const g=new T.Group();g.position.set(x,2.88,.94);g.rotation.z=-.12;gears.add(g);cylinder(g,steel,.07,.07,.75,0,0,0);for(const y of [-.32,-.22,.22,.32])cylinder(g,rubber,.28,.28,.09,0,y,0);}
+if(held==='plates'){const disc=cylinder(gears,rubber,.48,.48,.15,1.0,2.88,.94,48);disc.rotation.x=Math.PI/2;const hub=cylinder(gears,steel,.13,.13,.17,1.0,2.88,.94);hub.rotation.x=Math.PI/2}
+if(held==='barbell'){const g=new T.Group();g.position.set(0,2.9,1.00);g.rotation.z=.05;gears.add(g);const rod=cylinder(g,steel,.06,.06,3.2,0,0,0);rod.rotation.z=Math.PI/2;for(const x of [-1.25,1.25]){for(const dx of [-.12,.12]){const disc=cylinder(g,rubber,.41,.41,.12,x+dx,0,0,48);disc.rotation.z=Math.PI/2}const lock=cylinder(g,steel,.16,.16,.12,x+(x>0?.23:-.23),0,0);lock.rotation.z=Math.PI/2}}
+if(held==='elastic'){const points=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI*2;points.push(new T.Vector3(Math.cos(t)*.55+1.0,2.90+Math.sin(t)*.70,.95))}const tube=new T.TubeGeometry(new T.CatmullRomCurve3(points,true),64,.035,8,true);mesh(gears,tube,lime)}
 }
 refreshGear=equipment;equipment();modelReady=true;root.querySelector('#fx08-loader').remove();
 let dragging=false,lastX=0,lastY=0,pointers=new Map(),pinch=0;
@@ -4258,7 +4309,7 @@ refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)
 const oldCard=[...host.querySelectorAll('.card')].find(x=>x.textContent.includes('Personalizzazione')&&x.textContent.includes('In arrivo'));if(oldCard)oldCard.remove();
 })();
 </script>
-<!-- FINE FITNEX 0.8 -->
+<!-- FINE FITNEX 0.9 -->
 
 </body>
 </html>
