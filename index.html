@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#101210">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>FITNEX 1.5 · Train. Track. Evolve.</title>
+<title>FITNEX 1.7 · Train. Track. Evolve.</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -208,7 +208,7 @@ outline:3px solid white;
 
 <header>
 <div class="logo">FIT<span class="accent">NEX</span></div>
-<small>V 1.5</small>
+<small>V 1.7</small>
 </header>
 
 <main>
@@ -4198,11 +4198,11 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){co
 function workouts(){let db={};try{db=JSON.parse(localStorage.getItem('fitnex_training05')||'{}')||{}}catch(e){}
 const seen=new Set();return (Array.isArray(db.history)?db.history:[]).filter(h=>{if(!h||!h.finished)return false;const id=String(h.id||h.started||h.finished);if(seen.has(id))return false;seen.add(id);return Array.isArray(h.exercises)&&h.exercises.length>0}).length}
 const root=document.createElement('div');root.id='fx08-root';
-root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 1.5</div><div class="fx08-loader" id="fx08-loader">Caricamento avatar 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><p id="fx13-wearing" class="fx08-hint" aria-live="polite">Completo Hero · Shorts Lime · Sneakers Volt</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
+root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX GAME HERO 1.7</div><div class="fx08-loader" id="fx08-loader">Caricamento modello 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><p id="fx13-wearing" class="fx08-hint" aria-live="polite">Completo Hero · Shorts Lime · Sneakers Volt</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
 const oldStage=host.querySelector('.fx06-avatar-stage');if(oldStage)oldStage.hidden=true;
 const heading=host.querySelector('h1');if(heading)heading.insertAdjacentElement('afterend',root);else host.prepend(root);
 const content=root.querySelector('#fx08-content');let tab='locker';let renderer,scene,camera,figure,THREE,frame=0,rot=.25,zoom=8.7,modelReady=false;
-let refreshGear=()=>{};let glbAvatar=null;let glbNodes={};
+let refreshGear=()=>{};let glbAvatar=null;let glbNodes={};let glbLoaded=false;
 function cleanEquipped(n){let dirty=false;for(const slot of Object.keys(state.equipped)){const item=items.find(i=>i.id===state.equipped[slot]);if(!item||item.slot!==slot||n<item.need){delete state.equipped[slot];dirty=true}}if(dirty)store()}
 function refresh(){const n=workouts();cleanEquipped(n);root.querySelector('#fx08-count').textContent=n;root.querySelector('#fx08-xp').textContent=n*100;root.querySelector('#fx08-unlocks').textContent=items.filter(i=>n>=i.need).length;drawContent();refreshGear()}
 function drawContent(){const n=workouts();content.replaceChildren();if(tab==='style'){
@@ -4217,14 +4217,16 @@ function loadHeroGLB(T){
  const script=document.createElement('script');
  script.src='https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js';
  script.onload=()=>{
-  if(!T.GLTFLoader){if(msg)msg.textContent='Caricatore GLB non disponibile. Riapri la pagina con internet attivo.';return}
-  new T.GLTFLoader().load('./FITNEX_HERO_3D.glb',gltf=>{
+  if(!T.GLTFLoader){if(msg)msg.textContent='Caricatore GLB non disponibile. Controlla la connessione.';return}
+  new T.GLTFLoader().load('./FITNEX_GAME_HERO_1.7.glb?v=17',gltf=>{
    const avatar=gltf.scene;
    // Un solo personaggio: elimina definitivamente la mesh procedurale.
    // Gli accessori sono spostati in un gruppo indipendente.
+   if(glbAvatar)figure.remove(glbAvatar);
    figure.remove(body);
-   figure.add(gears);
    figure.add(avatar);
+   figure.add(gears);
+   glbLoaded=true;
    glbAvatar=avatar;
    avatar.traverse(o=>{if(o.isMesh){glbNodes[o.name]=o;o.castShadow=true;o.receiveShadow=true;
      if(o.material){o.material=o.material.clone();o.material.side=T.DoubleSide;}
@@ -4233,24 +4235,34 @@ function loadHeroGLB(T){
    // restano visibili perché il loro gruppo è figlio diretto di figure.
    refreshGear();
    if(msg)msg.remove();
-  },undefined,e=>{if(msg)msg.textContent='Modello GLB non caricato: controlla di aver caricato anche FITNEX_HERO_3D.glb';console.error(e)});
+   root.querySelector('#fx08-scene').classList.add('fx16-loaded');
+  },undefined,e=>{if(msg)msg.textContent='GLB non caricato: verifica FITNEX_GAME_HERO_1.7.glb nella cartella principale GitHub';console.error(e)});
  };
  script.onerror=()=>{if(msg)msg.textContent='Caricatore GLB non disponibile. Serve una connessione internet.'};
  document.head.appendChild(script);
 }
 function recolorGLB(top,bottom,shoes){
  if(!glbAvatar)return;
- const topColor=top==='tee_blue'?0x176c98:top==='tank_red'?0xb83c43:top==='tank'?0x263e2c:top==='hoodie'?0x303b32:0x202728;
- const bottomColor=bottom==='shorts_blue'?0x236b91:bottom==='joggers'?0x323839:0x171d1e;
- const shoeColor=shoes==='shoes_white'?0xf0f0e9:shoes==='shoes_red'?0xd9544d:0x232a29;
+ const topColor=top==='tee_blue'?0x1468b8:top==='tank_red'?0xb52238:top==='tank'?0x263e2c:top==='hoodie'?0x303b32:0x111819;
+ const bottomColor=bottom==='shorts_blue'?0x175fa9:bottom==='joggers'?0x323839:0x111819;
+ const shoeColor=shoes==='shoes_white'?0xffffff:shoes==='shoes_red'?0xe53835:0x141b1a;
  glbAvatar.traverse(o=>{if(!o.isMesh||!o.material)return;
  const name=o.name.toLowerCase();
- if(/torso|pectoral|sleeve|shirt/.test(name)&&!/trim|seam/.test(name))o.material.color.setHex(topColor);
- else if(/short|hips|waist/.test(name)&&!/seam/.test(name))o.material.color.setHex(bottomColor);
+ // FITNEX Game Edition: mesh separate per capi; il pulsante Equipaggia modifica
+ // visibilita e materiale delle parti GLB (non soltanto l'etichetta UI).
+ if(name.startsWith('garment_joggers_')){o.visible=bottom==='joggers';o.material.color.setHex(bottomColor);return;}
+ if(name==='garment_bottom_shorts'){o.visible=bottom!=='joggers';o.material.color.setHex(bottomColor);return;}
+ if(name==='garment_top_hero'){o.visible=true;o.material.color.setHex(topColor);return;}
+ if(name.startsWith('short_trim_')){o.visible=bottom!=='joggers';return;}
+ if(name.startsWith('shoulder_trim_')){o.visible=top==='tee_black'||top==='hoodie';return;}
+ if(/upper_torso|pectoral|sleeve|shirt|deltoid/.test(name)&&!/trim|seam/.test(name)){o.material.color.setHex(topColor);if(/sleeve/.test(name))o.visible=!(top==='tank'||top==='tank_red');}
+ else if(/short|hips|waist|thigh|knee/.test(name)&&!/seam/.test(name))o.material.color.setHex(bottomColor);
  else if(/shoe/.test(name)&&!/lime/.test(name))o.material.color.setHex(shoeColor);
- else if(/calf|thigh|knee/.test(name))o.material.color.setHex(bottom==='joggers'?bottomColor:skinColors[state.skin]||skinColors.medium);
- else if(/head|jaw|chin|nose|cheek|ear|neck|forearm|hand|finger|bicep|tricep/.test(name))o.material.color.setHex(skinColors[state.skin]||skinColors.medium);
+ else if(/calf/.test(name))o.material.color.setHex(bottom==='joggers'?bottomColor:skinColors[state.skin]||skinColors.medium);
+ else if(/head|jaw|chin|nose|cheek|ear|neck|forearm|hand|finger|bicep|tricep/.test(name)&&!/lime|shirt|trim/.test(name))o.material.color.setHex(skinColors[state.skin]||skinColors.medium);
  else if(/hair|eyebrow/.test(name))o.material.color.setHex(hairColors[state.hair]||hairColors.dark);
+ if(/upper_torso|pectoral|sleeve|short|hips|waist|shoe/.test(name)){o.material.roughness=.78;o.material.metalness=.02;}
+ o.material.needsUpdate=true;
  });
 }
 function init3D(T){THREE=T;const stage=root.querySelector('#fx08-scene');scene=new T.Scene();scene.fog=new T.Fog(0x101b15,13,22);camera=new T.PerspectiveCamera(35,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,3.05,zoom);camera.lookAt(0,2.25,0);
@@ -4265,7 +4277,7 @@ const cylinder=(p,m,r1,r2,h,x,y,z,segments=24)=>mesh(p,new T.CylinderGeometry(r1
 const capsule=(p,m,r,len,x,y,z)=>mesh(p,new T.CapsuleGeometry(r,len,8,20),m,x,y,z);
 const limb=(p,m,a,b,r1,r2)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b);const obj=mesh(p,new T.CylinderGeometry(r1,r2,A.distanceTo(B),20),m,...A.clone().add(B).multiplyScalar(.5).toArray());obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.sub(A).normalize());return obj};
 const shoeMaterial=mat(0x232a29,.05,.8);const body=new T.Group();figure.add(body);
-// FITNEX 1.5: atleta cartoon 3D premium ispirato al riferimento: fisico massiccio, capelli a ciuffo, completo antracite e dettagli lime.
+// FITNEX 1.7: atleta cartoon 3D premium ispirato al riferimento: fisico massiccio, capelli a ciuffo, completo antracite e dettagli lime.
 const seam=mat(0xa6f23a,.08,.42), suit=mat(0x25292a,.06,.82), suitShade=mat(0x161b1b,.05,.85), warmSkin=skin;
 const hip=sphere(body,pants,0,2.00,0,.55,.31,.35);hip.userData.wardrobeLeg=true;
 for(const side of [-1,1]){
@@ -4402,7 +4414,14 @@ refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)
 const oldCard=[...host.querySelectorAll('.card')].find(x=>x.textContent.includes('Personalizzazione')&&x.textContent.includes('In arrivo'));if(oldCard)oldCard.remove();
 })();
 </script>
-<!-- FINE FITNEX 1.5 - fix singolo avatar GLB -->
+<!-- FINE FITNEX 1.7 - equipaggiamento GLB -->
 
+
+<style id="fx17-polish">
+#fx08-scene{background:radial-gradient(ellipse at 50% 42%,#355b37 0%,#14281c 55%,#0b1510 100%);border:1px solid #4d7537;overflow:hidden}
+#fx08-scene.fx16-loaded .fx08-loader{display:none!important}
+#fx08-root .fx08-item button{touch-action:manipulation}
+#fx08-root .fx08-item button:active{transform:scale(.97)}
+</style>
 </body>
 </html>
