@@ -4168,7 +4168,7 @@ update();
 'use strict';
 const host=document.getElementById('fx06-avatar');
 if(!host||document.getElementById('fx08-root'))return;
-const KEY='fitnex_avatar08';
+const KEY='fitnex_avatar08'; // Mantiene gli accessori e gli abiti già salvati
 const items=[
 {id:'cap',name:'Cappellino FITNEX',icon:'🧢',slot:'head',need:2,desc:'Tessuto tecnico nero e logo lime'},
 {id:'wrist',name:'Polsini sportivi',icon:'💚',slot:'wrists',need:4,desc:'Polsini in spugna tecnica'},
@@ -4198,20 +4198,57 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){co
 function workouts(){let db={};try{db=JSON.parse(localStorage.getItem('fitnex_training05')||'{}')||{}}catch(e){}
 const seen=new Set();return (Array.isArray(db.history)?db.history:[]).filter(h=>{if(!h||!h.finished)return false;const id=String(h.id||h.started||h.finished);if(seen.has(id))return false;seen.add(id);return Array.isArray(h.exercises)&&h.exercises.length>0}).length}
 const root=document.createElement('div');root.id='fx08-root';
-root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 1.2</div><div class="fx08-loader" id="fx08-loader">Caricamento avatar 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
+root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 1.4</div><div class="fx08-loader" id="fx08-loader">Caricamento avatar 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><p id="fx13-wearing" class="fx08-hint" aria-live="polite">Completo Hero · Shorts Lime · Sneakers Volt</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
 const oldStage=host.querySelector('.fx06-avatar-stage');if(oldStage)oldStage.hidden=true;
 const heading=host.querySelector('h1');if(heading)heading.insertAdjacentElement('afterend',root);else host.prepend(root);
 const content=root.querySelector('#fx08-content');let tab='locker';let renderer,scene,camera,figure,THREE,frame=0,rot=.25,zoom=8.7,modelReady=false;
-let refreshGear=()=>{};
+let refreshGear=()=>{};let glbAvatar=null;let glbNodes={};
 function cleanEquipped(n){let dirty=false;for(const slot of Object.keys(state.equipped)){const item=items.find(i=>i.id===state.equipped[slot]);if(!item||item.slot!==slot||n<item.need){delete state.equipped[slot];dirty=true}}if(dirty)store()}
 function refresh(){const n=workouts();cleanEquipped(n);root.querySelector('#fx08-count').textContent=n;root.querySelector('#fx08-xp').textContent=n*100;root.querySelector('#fx08-unlocks').textContent=items.filter(i=>n>=i.need).length;drawContent();refreshGear()}
 function drawContent(){const n=workouts();content.replaceChildren();if(tab==='style'){
 const box=document.createElement('div');box.className='card';box.innerHTML='<h2>Personalizza il personaggio</h2><p class="muted">Cambia i capi nella scheda Spogliatoio. Qui scegli carnagione e capelli.</p><div class="fx08-color-row"><label>Carnagione<select data-color="skin"><option value="light">Chiara</option><option value="medium">Media</option><option value="dark">Scura</option></select></label><label>Capelli<select data-color="hair"><option value="dark">Scuri</option><option value="brown">Castani</option><option value="blond">Biondi</option></select></label><label>Colore dettagli<select data-color="shirt"><option value="lime">Lime</option><option value="blue">Azzurra</option><option value="pink">Rosa</option></select></label></div><p class="muted">La corporatura è una rappresentazione grafica della costanza, non una misurazione fisica.</p>';
 box.querySelectorAll('select').forEach(sel=>{const key=sel.dataset.color;sel.value=state[key];sel.onchange=()=>{state[key]=sel.value;store();refreshGear()}});content.append(box);return}
 if(tab==='goals'){const title=document.createElement('div');title.className='card';const next=items.find(i=>n<i.need);title.innerHTML='<h2>Il tuo percorso</h2><p class="muted">100 XP per ogni seduta completata registrata. Le ricompense si sbloccano automaticamente.</p>';if(next){const p=document.createElement('p');p.textContent='Prossimo premio: '+next.name+' · '+(next.need-n)+' sedute mancanti';title.append(p);const bar=document.createElement('div');bar.className='fx08-progress';const fill=document.createElement('i');fill.style.width=Math.min(100,n/next.need*100)+'%';bar.append(fill);title.append(bar)}else{const p=document.createElement('p');p.textContent='Hai raggiunto tutti i traguardi disponibili!';title.append(p)}content.append(title)}
-items.forEach(item=>{const unlocked=n>=item.need;const equipped=state.equipped[item.slot]===item.id;const row=document.createElement('div');row.className='fx08-item'+(unlocked?'':' locked');const icon=document.createElement('span');icon.className='emoji';icon.textContent=item.icon;const detail=document.createElement('div');detail.className='detail';const name=document.createElement('strong');name.textContent=item.name;const desc=document.createElement('small');desc.textContent=item.desc+' · '+item.need+' sedute';detail.append(name,desc);const b=document.createElement('button');b.type='button';b.textContent=!unlocked?'🔒 '+item.need:equipped?'Rimuovi':'Equipaggia';b.disabled=!unlocked;b.className=equipped?'secondary':'';b.onclick=()=>{if(equipped)delete state.equipped[item.slot];else state.equipped[item.slot]=item.id;store();drawContent();refreshGear()};row.append(icon,detail,b);content.append(row)})}
+items.forEach(item=>{const unlocked=n>=item.need;const equipped=state.equipped[item.slot]===item.id;const row=document.createElement('div');row.className='fx08-item'+(unlocked?'':' locked');const icon=document.createElement('span');icon.className='emoji';icon.textContent=item.icon;const detail=document.createElement('div');detail.className='detail';const name=document.createElement('strong');name.textContent=item.name;const desc=document.createElement('small');desc.textContent=item.desc+' · '+item.need+' sedute';detail.append(name,desc);const b=document.createElement('button');b.type='button';b.textContent=!unlocked?'🔒 '+item.need:equipped?'Rimuovi':'Equipaggia';b.disabled=!unlocked;b.className=equipped?'secondary':'';b.onclick=()=>{if(equipped)delete state.equipped[item.slot];else state.equipped[item.slot]=item.id;store();refreshGear();drawContent();const status=root.querySelector('#fx13-wearing');if(status)status.scrollIntoView({block:'nearest',behavior:'smooth'})};row.append(icon,detail,b);content.append(row)})}
 root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;root.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));drawContent()});
-function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js';s.onload=()=>window.THREE?resolve(window.THREE):reject(Error('Libreria 3D non disponibile'));s.onerror=()=>reject(Error('Connessione necessaria per il primo caricamento 3D'));document.head.append(s)})}
+function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js';s.onload=()=>window.THREE?resolve(window.THREE):reject(Error('Libreria 3D non disponibile'));s.onerror=()=>reject(Error('Connessione necessaria per il primo caricamento 3D'));document.head.append(s)})}
+function loadHeroGLB(T){
+ const stage=root.querySelector('#fx08-scene');const msg=root.querySelector('#fx08-loader');
+ const script=document.createElement('script');
+ script.src='https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js';
+ script.onload=()=>{
+  if(!T.GLTFLoader){console.warn('GLTFLoader non disponibile');return}
+  new T.GLTFLoader().load('./FITNEX_HERO_3D.glb',gltf=>{
+   const avatar=gltf.scene;glbAvatar=avatar;figure.add(avatar);
+   avatar.traverse(o=>{if(o.isMesh){glbNodes[o.name]=o;o.castShadow=true;o.receiveShadow=true;
+    if(o.material){o.material=o.material.clone();o.material.side=T.DoubleSide;}
+   }});
+   // Nasconde il vecchio personaggio, lasciando attivi gli accessori 3D.
+   body.traverse(o=>{if(o.isMesh)o.visible=false});
+   // Gli accessori restano indipendenti e quindi visibili.
+   gears.traverse(o=>{if(o.isMesh)o.visible=true});
+   if(msg)msg.remove();
+   refreshGear();
+  },undefined,e=>{if(msg)msg.textContent='Modello GLB non caricato: controlla di aver caricato anche FITNEX_HERO_3D.glb';console.error(e)});
+ };
+ script.onerror=()=>{if(msg)msg.textContent='Caricatore GLB non disponibile. Serve una connessione internet.'};
+ document.head.appendChild(script);
+}
+function recolorGLB(top,bottom,shoes){
+ if(!glbAvatar)return;
+ const topColor=top==='tee_blue'?0x176c98:top==='tank_red'?0xb83c43:top==='tank'?0x263e2c:top==='hoodie'?0x303b32:0x202728;
+ const bottomColor=bottom==='shorts_blue'?0x236b91:bottom==='joggers'?0x323839:0x171d1e;
+ const shoeColor=shoes==='shoes_white'?0xf0f0e9:shoes==='shoes_red'?0xd9544d:0x232a29;
+ glbAvatar.traverse(o=>{if(!o.isMesh||!o.material)return;
+ const name=o.name.toLowerCase();
+ if(/torso|pectoral|sleeve|shirt/.test(name)&&!/trim|seam/.test(name))o.material.color.setHex(topColor);
+ else if(/short|hips|waist/.test(name)&&!/seam/.test(name))o.material.color.setHex(bottomColor);
+ else if(/shoe/.test(name)&&!/lime/.test(name))o.material.color.setHex(shoeColor);
+ else if(/calf|thigh|knee/.test(name))o.material.color.setHex(bottom==='joggers'?bottomColor:skinColors[state.skin]||skinColors.medium);
+ else if(/head|jaw|chin|nose|cheek|ear|neck|forearm|hand|finger|bicep|tricep/.test(name))o.material.color.setHex(skinColors[state.skin]||skinColors.medium);
+ else if(/hair|eyebrow/.test(name))o.material.color.setHex(hairColors[state.hair]||hairColors.dark);
+ });
+}
 function init3D(T){THREE=T;const stage=root.querySelector('#fx08-scene');scene=new T.Scene();scene.fog=new T.Fog(0x101b15,13,22);camera=new T.PerspectiveCamera(35,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,3.05,zoom);camera.lookAt(0,2.25,0);
 renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'default'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;stage.append(renderer.domElement);
 scene.add(new T.HemisphereLight(0xe4f8e2,0x283729,2.0));const key=new T.DirectionalLight(0xffffff,3.5);key.position.set(-3,8,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-6;key.shadow.camera.right=6;key.shadow.camera.top=9;key.shadow.camera.bottom=-6;scene.add(key);const rim=new T.DirectionalLight(0xa6ff60,2.5);rim.position.set(4,5,-4);scene.add(rim);
@@ -4223,34 +4260,34 @@ const sphere=(p,m,x,y,z,sx,sy,sz)=>{const o=mesh(p,new T.SphereGeometry(1,28,20)
 const cylinder=(p,m,r1,r2,h,x,y,z,segments=24)=>mesh(p,new T.CylinderGeometry(r1,r2,h,segments),m,x,y,z);
 const capsule=(p,m,r,len,x,y,z)=>mesh(p,new T.CapsuleGeometry(r,len,8,20),m,x,y,z);
 const limb=(p,m,a,b,r1,r2)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b);const obj=mesh(p,new T.CylinderGeometry(r1,r2,A.distanceTo(B),20),m,...A.clone().add(B).multiplyScalar(.5).toArray());obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.sub(A).normalize());return obj};
-const body=new T.Group();figure.add(body);
-// FITNEX 1.2: atleta cartoon 3D premium ispirato al riferimento: fisico massiccio, capelli a ciuffo, completo antracite e dettagli lime.
+const shoeMaterial=mat(0x232a29,.05,.8);const body=new T.Group();figure.add(body);
+// FITNEX 1.4: atleta cartoon 3D premium ispirato al riferimento: fisico massiccio, capelli a ciuffo, completo antracite e dettagli lime.
 const seam=mat(0xa6f23a,.08,.42), suit=mat(0x25292a,.06,.82), suitShade=mat(0x161b1b,.05,.85), warmSkin=skin;
-const hip=sphere(body,suit,0,2.00,0,.60,.37,.37);
+const hip=sphere(body,pants,0,2.00,0,.55,.31,.35);hip.userData.wardrobeLeg=true;
 for(const side of [-1,1]){
  const x=side*.31;
  const thigh=sphere(body,suit,x,1.56,.01,.30,.57,.32);thigh.userData.wardrobeLeg=true;
- const knee=sphere(body,suit,x*1.04,1.06,.08,.25,.23,.26);
- limb(body,suit,[x*1.04,1.08,.06],[x*1.08,.30,.13],.22,.16);
- sphere(body,white,x*1.08,.19,.28,.26,.18,.47);
+ const knee=sphere(body,pants,x*1.04,1.06,.08,.25,.23,.26);knee.userData.wardrobeLeg=true;
+ const calf=limb(body,pants,[x*1.04,1.08,.06],[x*1.08,.30,.13],.22,.16);calf.userData.wardrobeCalf=true;
+ const shoeUpper=sphere(body,shoeMaterial,x*1.08,.19,.28,.26,.18,.47);shoeUpper.userData.wardrobeShoe=true;
  const shoe=mesh(body,new T.BoxGeometry(.52,.105,.77),suitShade,x*1.08,.06,.34);shoe.userData.wardrobeShoe=true;shoe.geometry.translate(0,0,.04);
- const stripe=mesh(body,new T.BoxGeometry(.045,.72,.035),seam,x+side*.285,1.54,.18);stripe.rotation.z=-side*.04;
+ const stripe=mesh(body,new T.BoxGeometry(.045,.72,.035),seam,x+side*.285,1.54,.18);stripe.rotation.z=-side*.04;stripe.userData.wardrobeStripe=true;
 }
-const torso=sphere(body,suit,0,3.10,0,.85,.95,.43);torso.userData.wardrobeTorso=true;
-sphere(body,suit,0,2.52,.0,.63,.36,.41);
+const torso=sphere(body,suit,0,3.10,0,.78,.88,.40);torso.userData.wardrobeTorso=true;torso.userData.wardrobeTorso=true;
+const abdomen=sphere(body,suit,0,2.52,.0,.55,.36,.36);abdomen.userData.wardrobeTorso=true;
 // Spalle enormi, petto scolpito, vita stretta: silhouette del personaggio di riferimento.
 for(const side of [-1,1]){
  const x=side*.52;
- const shoulderPiece=sphere(body,suit,x,3.46,.19,.41,.32,.31);shoulderPiece.userData.wardrobeTop=true;
- const chestPiece=sphere(body,suit,x*.82,3.30,.40,.40,.30,.13);chestPiece.userData.wardrobeTop=true;
+ const shoulderPiece=sphere(body,suit,x,3.46,.12,.35,.29,.29);shoulderPiece.userData.wardrobeTop=true;
+ const chestPiece=sphere(body,suit,x*.82,3.30,.34,.34,.235,.105);chestPiece.userData.wardrobeTop=true;
  const piping=limb(body,seam,[side*.84,3.85,.13],[side*.56,3.63,.43],.024,.024);
 }
 sphere(body,warmSkin,0,4.01,0,.25,.25,.25);
-// FITNEX 1.2: braccia distese ai fianchi, mani libere per impugnare attrezzatura.
+// FITNEX 1.4: braccia distese ai fianchi, mani libere per impugnare attrezzatura.
 const arms=new T.Group();body.add(arms);const hands=[];
 for(const side of [-1,1]){
  const a=side,shoulder=[a*.91,3.54,.02],elbow=[a*1.03,2.73,.14],wrist=[a*.96,2.00,.28];
- const sleeve=sphere(arms,suit,...shoulder,.32,.34,.31);sleeve.userData.wardrobeTop=true;
+ const sleeve=sphere(arms,suit,...shoulder,.29,.29,.28);sleeve.userData.wardrobeTop=true;
  limb(arms,suit,shoulder,elbow,.265,.215);
  sphere(arms,warmSkin,...elbow,.222,.22,.215);
  limb(arms,warmSkin,elbow,wrist,.205,.15);
@@ -4264,19 +4301,19 @@ for(const side of [-1,1]){
 // Viso da mascotte premium: occhi incassati, zigomi, mascella e sorriso naturale.
 const head=new T.Group();head.position.y=4.23;body.add(head);
 sphere(head,warmSkin,0,.29,.02,.47,.59,.40);
-sphere(head,warmSkin,0,-.045,.12,.43,.29,.34);
+sphere(head,warmSkin,0,-.045,.12,.385,.25,.33);
 for(const side of [-1,1]){
  sphere(head,warmSkin,side*.44,.22,.0,.10,.17,.13);
- sphere(head,warmSkin,side*.30,.02,.28,.20,.17,.15);
+ sphere(head,warmSkin,side*.30,.02,.23,.135,.11,.105);
 }
-sphere(head,warmSkin,0,.14,.395,.115,.17,.145);
+sphere(head,warmSkin,0,.14,.365,.095,.135,.125);
 const iris=mat(0x4c382a), pupil=mat(0x171916), lip=mat(0x7b3932),teeth=mat(0xfaf1e4);
 for(const x of [-.18,.18]){
- sphere(head,white,x,.33,.365,.105,.079,.025);
- sphere(head,iris,x,.327,.389,.053,.058,.015);
- sphere(head,pupil,x,.327,.401,.029,.041,.009);
- sphere(head,white,x-.014,.353,.408,.013,.014,.006);
- const brow=sphere(head,hair,x,.492,.355,.133,.035,.041);brow.rotation.z=x<0?-.13:.13;
+ sphere(head,white,x,.33,.355,.083,.061,.018);
+ sphere(head,iris,x,.327,.375,.044,.048,.012);
+ sphere(head,pupil,x,.327,.385,.024,.033,.007);
+ sphere(head,white,x-.014,.353,.393,.010,.011,.005);
+ const brow=sphere(head,hair,x,.492,.342,.13,.031,.034);brow.rotation.z=x<0?-.13:.13;
 }
 // Curva del sorriso incorporata nel volto, senza anelli sporgenti.
 const smilePoints=[];for(let i=0;i<=24;i++){const t=i/24;const x=(t-.5)*.43;const y=-.072+.09*Math.pow(Math.abs(2*t-1),1.6);smilePoints.push(new T.Vector3(x,y,.435-.13*Math.abs(2*t-1)))}
@@ -4302,14 +4339,18 @@ const outfit=new T.Group();body.add(outfit);
 const skinColors={light:0xf2c69c,medium:0xd99b6f,dark:0x956044},hairColors={dark:0x29221d,brown:0x68412b,blond:0xd3a553},shirtColors={lime:0xb7fa32,blue:0x62c8ee,pink:0xf28fbc};
 function equipment(){gears.clear();outfit.clear();skin.color.setHex(skinColors[state.skin]||skinColors.medium);hair.color.setHex(hairColors[state.hair]||hairColors.dark);shirt.color.setHex(0x25292a);
 const n=workouts();torso.scale.x=.92+Math.min(.08,n*.002);const active=Object.values(state.equipped);
-// FITNEX 1.2: outfit indipendenti e realmente visibili sulla mesh.
+// FITNEX 1.4: outfit indipendenti e realmente visibili sulla mesh.
 const top=state.equipped.top||'tee_black',bottom=state.equipped.bottom||'shorts_lime',shoes=state.equipped.shoes||'shoes_lime';
 const topColor=top==='tee_blue'?0x176c98:top==='tank_red'?0xb83c43:top==='tank'?0x263e2c:top==='hoodie'?0x303b32:0x202728;
 const bottomColor=bottom==='shorts_blue'?0x236b91:bottom==='joggers'?0x323839:0x171d1e;
 const shoeColor=shoes==='shoes_white'?0xf0f0e9:shoes==='shoes_red'?0xd9544d:0x232a29;
-suit.color.setHex(topColor);pants.color.setHex(bottomColor);white.color.setHex(shoeColor);
-body.traverse(o=>{if(!o.isMesh)return;if(o.userData.wardrobeLeg)o.material=pants;else if(o.userData.wardrobeShoe)o.material=white;else if(o.userData.wardrobeTorso||o.userData.wardrobeTop)o.material=suit});
+const wearing=root.querySelector('#fx13-wearing');if(wearing){const names=[top,bottom,shoes].map(id=>(items.find(i=>i.id===id)||{}).name||id);wearing.textContent='✓ Indossi: '+names.join(' · ');}
+suit.color.setHex(topColor);pants.color.setHex(bottomColor);shoeMaterial.color.setHex(shoeColor);recolorGLB(top,bottom,shoes);
+body.traverse(o=>{if(!o.isMesh)return;if(o.userData.wardrobeLeg||o.userData.wardrobeCalf)o.material=pants;else if(o.userData.wardrobeShoe)o.material=shoeMaterial;else if(o.userData.wardrobeTorso||o.userData.wardrobeTop)o.material=suit});
 arms.traverse(o=>{if(o.isMesh&&o.userData.wardrobeTop)o.material=suit});
+body.traverse(o=>{if(o.userData.wardrobeStripe)o.visible=bottom!=='joggers'});
+// Pantaloncini: le gambe sotto l'orlo diventano pelle; i jogger coprono tutta la gamba.
+body.traverse(o=>{if(o.userData.wardrobeCalf)o.material=bottom==='joggers'?pants:skin});
 // Elementi del guardaroba applicati al personaggio.
 if(bottom!=='joggers'){
  for(const side of [-1,1]){
@@ -4323,7 +4364,8 @@ for(const side of [-1,1]){
  shoeBand.rotation.y=side*.06;
 }
 if(top==='tank'||top==='tank_red'){
- for(const side of [-1,1])sphere(outfit,skin,side*.88,3.55,.04,.325,.31,.315);
+ for(const side of [-1,1])sphere(outfit,skin,side*.88,3.55,.04,.335,.32,.32);
+ for(const side of [-1,1]){const cut=sphere(outfit,skin,side*.68,3.69,.29,.15,.23,.15);cut.rotation.z=side*.2;}
 }
 if(top==='tee_blue'||top==='tank_red'){
  const emblem=mesh(outfit,new T.BoxGeometry(.16,.075,.026),top==='tee_blue'?white:lime,0,3.40,.61);
@@ -4343,7 +4385,7 @@ if(held==='plates'){for(const side of [-1,1]){const disc=cylinder(gears,rubber,.
 if(held==='barbell'){const g=new T.Group();g.position.set(0,1.82,.48);gears.add(g);const rod=cylinder(g,steel,.055,.055,3.2,0,0,0);rod.rotation.z=Math.PI/2;for(const x of [-1.30,1.30]){for(const dx of [-.10,.10]){const disc=cylinder(g,rubber,.37,.37,.10,x+dx,0,0,48);disc.rotation.z=Math.PI/2}const lock=cylinder(g,steel,.14,.14,.10,x+(x>0?.23:-.23),0,0);lock.rotation.z=Math.PI/2}}
 if(held==='elastic'){const points=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI*2;points.push(new T.Vector3(Math.cos(t)*.55+.96,1.80+Math.sin(t)*.64,.49))}mesh(gears,new T.TubeGeometry(new T.CatmullRomCurve3(points,true),64,.035,8,true),lime)}
 }
-refreshGear=equipment;equipment();modelReady=true;root.querySelector('#fx08-loader').remove();
+refreshGear=equipment;equipment();modelReady=true;loadHeroGLB(T);
 let dragging=false,lastX=0,lastY=0,pointers=new Map(),pinch=0;
 stage.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const p=[...pointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinch)zoom=Math.max(6,Math.min(12,zoom+(pinch-d)*.015));pinch=d}else if(dragging){rot+=(e.clientX-lastX)*.012;lastX=e.clientX;lastY=e.clientY}});
@@ -4356,7 +4398,7 @@ refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)
 const oldCard=[...host.querySelectorAll('.card')].find(x=>x.textContent.includes('Personalizzazione')&&x.textContent.includes('In arrivo'));if(oldCard)oldCard.remove();
 })();
 </script>
-<!-- FINE FITNEX 1.2 - guardaroba 3D -->
+<!-- FINE FITNEX 1.4 - guardaroba 3D -->
 
 </body>
 </html>
