@@ -3547,138 +3547,141 @@ draw();
 </script>
 <!-- FINE FITNEX 0.5.1 -->
 
-<!-- FITNEX 0.5.2 - ESERCIZI COMPATTI -->
+        
+<!-- FITNEX 0.5.2 - ESERCIZI COMPATTI CORRETTO -->
 <style>
-#fx051 .panel[data-training-exercise]{
-  padding:0;
-  overflow:hidden;
+#fx051 [data-training-exercise] {
+  overflow: hidden;
+  padding: 0 !important;
 }
-#fx051 .fx-exercise-heading{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:16px;
-  cursor:pointer;
-  min-height:62px;
-  user-select:none;
+
+#fx051 .fx52-title {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
 }
-#fx051 .fx-exercise-heading strong{
-  flex:1;
-  min-width:0;
+
+#fx051 .fx52-title .fx52-arrow {
+  color: #b7fa32;
+  font-size: 22px;
 }
-#fx051 .fx-exercise-heading .fx-arrow{
-  color:#b7fa32;
-  font-size:20px;
-  transition:transform .2s;
+
+#fx051 .fx52-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid #394235;
 }
-#fx051 .fx-exercise-heading[aria-expanded="true"] .fx-arrow{
-  transform:rotate(180deg);
-}
-#fx051 .fx-exercise-details{
-  padding:0 16px 16px;
-  border-top:1px solid #394235;
-}
-#fx051 .fx-exercise-details[hidden]{
-  display:none!important;
+
+#fx051 .fx52-body[hidden] {
+  display: none !important;
 }
 </style>
 
 <script>
-(function(){
-  'use strict';
+(function () {
+  "use strict";
 
-  const root=document.getElementById('fx051');
-  if(!root)return;
+  const root = document.getElementById("fx051");
+  if (!root) return;
 
-  const opened=new Set();
+  const opened = new Set();
 
-  function compact(){
-    const cards=root.querySelectorAll(
-      '.panel[data-training-exercise]'
+  function compactExercises() {
+    const cards = root.querySelectorAll(
+      "[data-training-exercise]:not([data-fx52-ready])"
     );
 
-    cards.forEach(card=>{
-      if(card.dataset.compactReady==='1')return;
-      card.dataset.compactReady='1';
+    cards.forEach(function (card) {
+      card.dataset.fx52Ready = "1";
 
-      const exerciseId=card.dataset.trainingExercise;
-      const originalHeader=card.firstElementChild;
-      if(!originalHeader)return;
+      const id = card.dataset.trainingExercise;
+      const originalHeader = card.firstElementChild;
 
-      const name=originalHeader.querySelector('strong');
-      const grip=originalHeader.querySelector('.grip');
+      if (!originalHeader) return;
 
-      const heading=document.createElement('div');
-      heading.className='fx-exercise-heading';
-      heading.setAttribute('role','button');
-      heading.setAttribute('tabindex','0');
+      const name =
+        originalHeader.querySelector("strong")
+          ?.textContent || "Esercizio";
 
-      if(name)heading.appendChild(name);
+      const grip = originalHeader.querySelector(".grip");
 
-      const arrow=document.createElement('span');
-      arrow.className='fx-arrow';
-      arrow.textContent='⌄';
-      heading.appendChild(arrow);
+      const title = document.createElement("button");
+      title.type = "button";
+      title.className = "fx52-title";
 
-      const details=document.createElement('div');
-      details.className='fx-exercise-details';
+      const text = document.createElement("span");
+      text.textContent = name;
 
-      if(grip){
-        const gripRow=document.createElement('div');
-        gripRow.className='flex';
-        gripRow.style.justifyContent='flex-end';
-        gripRow.style.paddingTop='12px';
-        gripRow.appendChild(grip);
-        details.appendChild(gripRow);
+      const arrow = document.createElement("span");
+      arrow.className = "fx52-arrow";
+
+      title.append(text, arrow);
+
+      const body = document.createElement("div");
+      body.className = "fx52-body";
+
+      // Mantiene tutti i controlli originali.
+      while (card.firstChild) {
+        body.appendChild(card.firstChild);
       }
 
-      while(card.firstChild){
-        details.appendChild(card.firstChild);
+      card.append(title, body);
+
+      function setOpen(value) {
+        body.hidden = !value;
+        title.setAttribute("aria-expanded", String(value));
+        arrow.textContent = value ? "⌃" : "⌄";
+
+        if (value) opened.add(id);
+        else opened.delete(id);
       }
 
-      card.append(heading,details);
+      setOpen(opened.has(id));
 
-      function setOpen(open){
-        details.hidden=!open;
-        heading.setAttribute(
-          'aria-expanded',String(open)
-        );
-        if(open)opened.add(exerciseId);
-        else opened.delete(exerciseId);
-      }
-
-      setOpen(opened.has(exerciseId));
-
-      heading.addEventListener('click',()=>{
-        setOpen(details.hidden);
+      title.addEventListener("click", function () {
+        setOpen(body.hidden);
       });
 
-      heading.addEventListener('keydown',e=>{
-        if(e.key==='Enter'||e.key===' '){
-          e.preventDefault();
-          setOpen(details.hidden);
-        }
-      });
+      // Lascia la maniglia di riordino nei dettagli.
+      if (grip) {
+        grip.style.marginTop = "10px";
+      }
     });
   }
 
-  const observer=new MutationObserver(()=>{
+  const observer = new MutationObserver(function () {
     observer.disconnect();
-    compact();
-    observer.observe(root,{
-      childList:true,
-      subtree:false
+
+    compactExercises();
+
+    observer.observe(root, {
+      childList: true,
+      subtree: true
     });
   });
 
-  compact();
-  observer.observe(root,{
-    childList:true,
-    subtree:false
+  compactExercises();
+
+  observer.observe(root, {
+    childList: true,
+    subtree: true
   });
+
+  // Controllo iniziale anche dopo il caricamento.
+  window.addEventListener("load", compactExercises);
 })();
 </script>
 <!-- FINE FITNEX 0.5.2 -->
+
 
 </body>
 </html>
