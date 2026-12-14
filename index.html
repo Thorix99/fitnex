@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#101210">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>FITNEX 0.9 · Train. Track. Evolve.</title>
+<title>FITNEX 1.0 · Train. Track. Evolve.</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -4132,7 +4132,7 @@ update();
 </script>
 <!-- FINE FITNEX 0.7 -->
 
-<!-- FITNEX 0.9 - HERO AVATAR / EVOLUTION LOCKER -->
+<!-- FITNEX 1.0 - REFINED HERO / EVOLUTION LOCKER -->
 <style>
 #fx07-stage,#fx07-stage+div{display:none!important}
 #fx08-root{color:#f5f8f2}
@@ -4189,7 +4189,7 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){co
 function workouts(){let db={};try{db=JSON.parse(localStorage.getItem('fitnex_training05')||'{}')||{}}catch(e){}
 const seen=new Set();return (Array.isArray(db.history)?db.history:[]).filter(h=>{if(!h||!h.finished)return false;const id=String(h.id||h.started||h.finished);if(seen.has(id))return false;seen.add(id);return Array.isArray(h.exercises)&&h.exercises.length>0}).length}
 const root=document.createElement('div');root.id='fx08-root';
-root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 3D</div><div class="fx08-loader" id="fx08-loader">Caricamento avatar 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
+root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 1.0</div><div class="fx08-loader" id="fx08-loader">Caricamento avatar 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
 const oldStage=host.querySelector('.fx06-avatar-stage');if(oldStage)oldStage.hidden=true;
 const heading=host.querySelector('h1');if(heading)heading.insertAdjacentElement('afterend',root);else host.prepend(root);
 const content=root.querySelector('#fx08-content');let tab='locker';let renderer,scene,camera,figure,THREE,frame=0,rot=.25,zoom=8.7,modelReady=false;
@@ -4203,8 +4203,8 @@ if(tab==='goals'){const title=document.createElement('div');title.className='car
 items.forEach(item=>{const unlocked=n>=item.need;const equipped=state.equipped[item.slot]===item.id;const row=document.createElement('div');row.className='fx08-item'+(unlocked?'':' locked');const icon=document.createElement('span');icon.className='emoji';icon.textContent=item.icon;const detail=document.createElement('div');detail.className='detail';const name=document.createElement('strong');name.textContent=item.name;const desc=document.createElement('small');desc.textContent=item.desc+' · '+item.need+' sedute';detail.append(name,desc);const b=document.createElement('button');b.type='button';b.textContent=!unlocked?'🔒 '+item.need:equipped?'Rimuovi':'Equipaggia';b.disabled=!unlocked;b.className=equipped?'secondary':'';b.onclick=()=>{if(equipped)delete state.equipped[item.slot];else state.equipped[item.slot]=item.id;store();drawContent();refreshGear()};row.append(icon,detail,b);content.append(row)})}
 root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;root.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));drawContent()});
 function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js';s.onload=()=>window.THREE?resolve(window.THREE):reject(Error('Libreria 3D non disponibile'));s.onerror=()=>reject(Error('Connessione necessaria per il primo caricamento 3D'));document.head.append(s)})}
-function init3D(T){THREE=T;const stage=root.querySelector('#fx08-scene');scene=new T.Scene();scene.fog=new T.Fog(0x101b15,13,22);camera=new T.PerspectiveCamera(35,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,3.0,zoom);camera.lookAt(0,2.25,0);
-renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'default'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.65;stage.append(renderer.domElement);
+function init3D(T){THREE=T;const stage=root.querySelector('#fx08-scene');scene=new T.Scene();scene.fog=new T.Fog(0x101b15,13,22);camera=new T.PerspectiveCamera(35,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,3.05,zoom);camera.lookAt(0,2.25,0);
+renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'default'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;stage.append(renderer.domElement);
 scene.add(new T.HemisphereLight(0xe4f8e2,0x283729,2.0));const key=new T.DirectionalLight(0xffffff,3.5);key.position.set(-3,8,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-6;key.shadow.camera.right=6;key.shadow.camera.top=9;key.shadow.camera.bottom=-6;scene.add(key);const rim=new T.DirectionalLight(0xa6ff60,2.5);rim.position.set(4,5,-4);scene.add(rim);
 const floor=new T.Mesh(new T.CylinderGeometry(2.6,2.8,.22,64),new T.MeshStandardMaterial({color:0x1e2d22,metalness:.25,roughness:.65}));floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);const ring=new T.Mesh(new T.TorusGeometry(2.15,.028,8,96),new T.MeshBasicMaterial({color:0x92e73a}));ring.rotation.x=Math.PI/2;ring.position.y=.008;scene.add(ring);
 figure=new T.Group();scene.add(figure);
@@ -4215,7 +4215,7 @@ const cylinder=(p,m,r1,r2,h,x,y,z,segments=24)=>mesh(p,new T.CylinderGeometry(r1
 const capsule=(p,m,r,len,x,y,z)=>mesh(p,new T.CapsuleGeometry(r,len,8,20),m,x,y,z);
 const limb=(p,m,a,b,r1,r2)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b);const obj=mesh(p,new T.CylinderGeometry(r1,r2,A.distanceTo(B),20),m,...A.clone().add(B).multiplyScalar(.5).toArray());obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.sub(A).normalize());return obj};
 const body=new T.Group();figure.add(body);
-// FITNEX 0.9: atleta cartoon 3D premium ispirato al riferimento: fisico massiccio, capelli a ciuffo, completo antracite e dettagli lime.
+// FITNEX 1.0: atleta cartoon 3D premium ispirato al riferimento: fisico massiccio, capelli a ciuffo, completo antracite e dettagli lime.
 const seam=mat(0xa6f23a,.08,.42), suit=mat(0x25292a,.06,.82), suitShade=mat(0x161b1b,.05,.85), warmSkin=skin;
 const hip=sphere(body,suit,0,2.00,0,.60,.37,.37);
 for(const side of [-1,1]){
@@ -4227,51 +4227,59 @@ for(const side of [-1,1]){
  const shoe=mesh(body,new T.BoxGeometry(.52,.105,.77),suitShade,x*1.08,.06,.34);shoe.geometry.translate(0,0,.04);
  const stripe=mesh(body,new T.BoxGeometry(.045,.72,.035),seam,x+side*.285,1.54,.18);stripe.rotation.z=-side*.04;
 }
-const torso=sphere(body,suit,0,3.10,0,.92,1.00,.49);
+const torso=sphere(body,suit,0,3.10,0,.85,.95,.43);
 sphere(body,suit,0,2.52,.0,.63,.36,.41);
 // Spalle enormi, petto scolpito, vita stretta: silhouette del personaggio di riferimento.
 for(const side of [-1,1]){
  const x=side*.52;
- sphere(body,suit,x,3.46,.23,.46,.39,.33);
- const chest=sphere(body,suit,x*.82,3.31,.43,.43,.35,.15);
+ sphere(body,suit,x,3.46,.19,.41,.32,.31);
+ const chest=sphere(body,suit,x*.82,3.30,.40,.40,.30,.13);
  const piping=limb(body,seam,[side*.84,3.85,.13],[side*.56,3.63,.43],.024,.024);
 }
 sphere(body,warmSkin,0,4.01,0,.25,.25,.25);
-// Braccia incrociate sul petto, come nella foto; veri volumi 3D.
+// FITNEX 1.0: braccia incrociate in posa atletica, raccordi anatomici morbidi.
 const arms=new T.Group();body.add(arms);const hands=[];
 for(const side of [-1,1]){
- const a=side,shoulder=[a*.99,3.56,.03],elbow=[a*1.11,2.99,.40],wrist=[-a*.37,3.12,.77];
- sphere(arms,suit,...shoulder,.39,.39,.36);
- limb(arms,suit,shoulder,elbow,.31,.285);
- sphere(arms,warmSkin,...elbow,.29,.29,.29);
- limb(arms,warmSkin,elbow,wrist,.255,.205);
- const hand=sphere(arms,warmSkin,...wrist,.23,.17,.22);
+ const a=side,shoulder=[a*.90,3.52,.04],elbow=[a*1.07,2.93,.36],wrist=[-a*.31,3.02,.76];
+ sphere(arms,suit,...shoulder,.32,.34,.30);
+ const upper=limb(arms,suit,shoulder,elbow,.26,.23);
+ sphere(arms,warmSkin,...elbow,.245,.245,.245);
+ const fore=limb(arms,warmSkin,elbow,wrist,.205,.17);
+ sphere(arms,warmSkin,a*.68,2.99,.60,.23,.20,.21);
+ const hand=sphere(arms,warmSkin,...wrist,.20,.14,.18);
  hands.push({side:a,wrist,hand});
 }
-// Collo, mascella marcata, orecchie e volto sorridente.
-const head=new T.Group();head.position.y=4.26;body.add(head);
-sphere(head,warmSkin,0,.29,.05,.55,.63,.47);
-sphere(head,warmSkin,0,-.045,.16,.44,.28,.37);
-for(const side of [-1,1])sphere(head,warmSkin,side*.54,.28,.01,.12,.19,.14);
-sphere(head,warmSkin,0,.14,.51,.145,.20,.16);
-for(const x of [-.21,.21]){
- sphere(head,white,x,.36,.465,.145,.127,.065);
- sphere(head,eyes,x,.35,.527,.065,.078,.028);
- sphere(head,white,x-.02,.39,.551,.022,.023,.012);
- const brow=mesh(head,new T.BoxGeometry(.21,.045,.055),hair,x,.54,.49);brow.rotation.z=x<0?.12:-.12;
+// Viso da mascotte premium: occhi incassati, zigomi, mascella e sorriso naturale.
+const head=new T.Group();head.position.y=4.23;body.add(head);
+sphere(head,warmSkin,0,.29,.02,.47,.59,.40);
+sphere(head,warmSkin,0,-.045,.12,.43,.29,.34);
+for(const side of [-1,1]){
+ sphere(head,warmSkin,side*.44,.22,.0,.10,.17,.13);
+ sphere(head,warmSkin,side*.30,.02,.28,.20,.17,.15);
 }
-const smile=mesh(head,new T.TorusGeometry(.18,.022,10,32,Math.PI),mat(0x7d3935),0,.005,.49);smile.rotation.z=Math.PI;
-sphere(head,white,0,-.045,.507,.13,.033,.015);
-// Acconciatura alta a ciuffi scolpiti, non una semplice calotta.
-sphere(head,hair,0,.76,-.065,.55,.25,.47);
-for(let i=0;i<9;i++){
- const x=-.40+i*.10;
- const tuft=sphere(head,hair,x,.89+Math.sin(i*.62)*.10,.15,.13,.28+(i%3)*.035,.16);
- tuft.rotation.z=-.22-(i/9)*.35;
+sphere(head,warmSkin,0,.14,.395,.115,.17,.145);
+const iris=mat(0x4c382a), pupil=mat(0x171916), lip=mat(0x7b3932),teeth=mat(0xfaf1e4);
+for(const x of [-.18,.18]){
+ sphere(head,white,x,.33,.365,.105,.079,.025);
+ sphere(head,iris,x,.327,.389,.053,.058,.015);
+ sphere(head,pupil,x,.327,.401,.029,.041,.009);
+ sphere(head,white,x-.014,.353,.408,.013,.014,.006);
+ const brow=sphere(head,hair,x,.492,.355,.133,.035,.041);brow.rotation.z=x<0?-.13:.13;
+}
+// Curva del sorriso incorporata nel volto, senza anelli sporgenti.
+const smilePoints=[];for(let i=0;i<=24;i++){const t=i/24;const x=(t-.5)*.43;const y=-.072+.09*Math.pow(Math.abs(2*t-1),1.6);smilePoints.push(new T.Vector3(x,y,.435-.13*Math.abs(2*t-1)))}
+mesh(head,new T.TubeGeometry(new T.CatmullRomCurve3(smilePoints),36,.015,6,false),lip);
+sphere(head,teeth,0,-.073,.434,.148,.029,.012);
+// Capelli scolpiti a ciuffi conici, proiettati all'indietro.
+sphere(head,hair,0,.735,-.045,.475,.20,.39);
+for(let i=0;i<8;i++){
+ const x=-.36+i*.103;
+ const tuft=mesh(head,new T.ConeGeometry(.13,.38+(i%3)*.07,8),hair,x,.94+Math.sin(i*.65)*.04,.04);
+ tuft.rotation.z=-.20-(i/8)*.26;tuft.rotation.x=-.26;
 }
 for(let i=0;i<4;i++){
- const tuft=sphere(head,hair,-.13+i*.11,1.06+(3-i)*.035,.21,.115,.26,.14);
- tuft.rotation.z=-.37;
+ const tuft=mesh(head,new T.ConeGeometry(.13,.41,8),hair,-.15+i*.13,1.045,.14);
+ tuft.rotation.z=-.35;
 }
 // Profilature verdi sul completo e piccolo marchio centrale.
 const collar=mesh(body,new T.TorusGeometry(.265,.025,8,36),seam,0,3.91,.04);collar.rotation.x=Math.PI/2;
@@ -4309,7 +4317,7 @@ refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)
 const oldCard=[...host.querySelectorAll('.card')].find(x=>x.textContent.includes('Personalizzazione')&&x.textContent.includes('In arrivo'));if(oldCard)oldCard.remove();
 })();
 </script>
-<!-- FINE FITNEX 0.9 -->
+<!-- FINE FITNEX 1.0 -->
 
 </body>
 </html>
