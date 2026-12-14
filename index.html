@@ -3831,5 +3831,306 @@ nav span{font-size:19px}
 </script>
 <!-- FINE FITNEX 0.6 -->
 
+<!-- FITNEX 0.7 - AVATAR CARTOON 3D -->
+<style>
+#fx06-avatar .fx06-avatar-stage{display:none!important}
+#fx07-stage{
+ height:370px;position:relative;overflow:hidden;
+ border-radius:24px;border:1px solid #536e38;
+ background:radial-gradient(ellipse at 50% 40%,#42682d,#101610 85%);
+ perspective:850px;touch-action:pan-y;
+}
+#fx07-stage:before{
+ content:"";position:absolute;bottom:22px;left:20%;
+ width:60%;height:28px;background:#080e08;
+ border-radius:50%;filter:blur(13px);
+}
+#fx07-model{
+ position:absolute;left:50%;top:46%;
+ width:170px;height:315px;
+ transform-style:preserve-3d;
+ transform:translate(-50%,-50%) rotateY(var(--turn,-18deg));
+ transition:transform .15s;
+}
+#fx07-model *{box-sizing:border-box}
+.fx07-part{position:absolute;transform-style:preserve-3d}
+.fx07-head{
+ width:91px;height:99px;left:40px;top:3px;
+ border-radius:44% 44% 47% 47%;
+ background:radial-gradient(ellipse at 34% 30%,#ffe0b0,var(--skin,#d99b6f) 62%,#8d513b);
+ box-shadow:inset -13px -7px 15px #70412c55,12px 6px 12px #0004;
+ transform:translateZ(30px);
+}
+.fx07-hair{
+ position:absolute;top:-7px;left:3px;
+ width:86px;height:38px;
+ border-radius:55% 60% 30% 25%;
+ background:var(--hair,#29221d);
+ box-shadow:inset -8px -5px 9px #0005;
+}
+.fx07-eyes{
+ position:absolute;top:47px;left:22px;
+ width:8px;height:11px;border-radius:50%;
+ background:#27201c;box-shadow:34px 0 #27201c;
+}
+.fx07-smile{
+ position:absolute;top:70px;left:34px;
+ width:24px;height:9px;
+ border-bottom:3px solid #854c3b;border-radius:50%;
+}
+.fx07-neck{
+ left:73px;top:87px;width:25px;height:27px;
+ background:var(--skin,#d99b6f);
+ transform:translateZ(12px);
+}
+.fx07-torso{
+ left:32px;top:105px;width:106px;height:114px;
+ border-radius:32px 32px 24px 24px;
+ background:linear-gradient(95deg,#4f8d17,var(--shirt,#b7fa32) 35%,var(--shirt,#b7fa32) 62%,#568b20);
+ box-shadow:inset -18px -8px 18px #0004,7px 7px 15px #0004;
+ transform:translateZ(16px) scaleX(var(--muscle,1));
+ transform-origin:center top;
+}
+.fx07-torso:after{
+ content:"FX";position:absolute;top:42px;left:36px;
+ font-size:23px;font-weight:900;color:#183111;
+}
+.fx07-arm{
+ top:113px;width:34px;height:115px;
+ border-radius:24px;
+ background:linear-gradient(90deg,#659b25,var(--shirt,#b7fa32) 40%,#53821c);
+ box-shadow:inset -9px -5px 10px #0004;
+ transform-origin:top center;
+}
+.fx07-arm.left{
+ left:9px;transform:rotateZ(13deg) translateZ(8px) scaleX(var(--muscle,1));
+}
+.fx07-arm.right{
+ right:9px;transform:rotateZ(-13deg) translateZ(8px) scaleX(var(--muscle,1));
+}
+.fx07-hand{
+ position:absolute;bottom:-13px;left:4px;
+ width:26px;height:30px;
+ background:var(--skin,#d99b6f);border-radius:45%;
+}
+.fx07-hips{
+ left:42px;top:207px;width:87px;height:36px;
+ border-radius:10px 10px 15px 15px;
+ background:#293a31;transform:translateZ(13px);
+}
+.fx07-leg{
+ top:228px;width:38px;height:78px;
+ border-radius:8px 8px 15px 15px;
+ background:linear-gradient(90deg,#1d2924,#4d6152 40%,#1b2721);
+ box-shadow:inset -9px -4px 10px #0005;
+}
+.fx07-leg.left{left:46px;transform:rotateZ(3deg)}
+.fx07-leg.right{right:46px;transform:rotateZ(-3deg)}
+.fx07-shoe{
+ position:absolute;bottom:-12px;left:-4px;
+ width:48px;height:22px;
+ border-radius:12px 16px 8px 8px;
+ background:linear-gradient(#fff,#bfc9b7);
+ transform:translateZ(13px);
+}
+.fx07-controls{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;margin-top:12px;
+}
+.fx07-controls label{font-size:13px;color:#cad2c3}
+.fx07-controls select{margin-top:5px}
+#fx07-rotate{width:100%;accent-color:#b7fa32}
+.fx07-bubble{
+ position:absolute;top:14px;left:14px;
+ background:#142111dd;border:1px solid #6b9845;
+ border-radius:20px;padding:8px 12px;
+ color:#b7fa32;font-size:12px;font-weight:800;
+}
+.fx07-hint{
+ text-align:center;color:#b2bfa9;
+ font-size:12px;margin:9px 0;
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+
+const host=document.getElementById("fx06-avatar");
+if(!host||document.getElementById("fx07-stage"))return;
+
+const KEY="fitnex_avatar07";
+let saved={};
+try{
+ saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{};
+}catch(e){}
+
+const settings={
+ skin:saved.skin||"medium",
+ hair:saved.hair||"dark",
+ shirt:saved.shirt||"lime",
+ turn:Number.isFinite(Number(saved.turn))?
+ Number(saved.turn):-18
+};
+
+const skins={
+ light:"#f2c69c",medium:"#d99b6f",dark:"#956044"
+};
+const hairs={
+ dark:"#29221d",brown:"#68412b",blond:"#d3a553"
+};
+const shirts={
+ lime:"#b7fa32",blue:"#62c8ee",pink:"#f28fbc"
+};
+
+const stage=document.createElement("div");
+stage.id="fx07-stage";
+stage.setAttribute("aria-label","Avatar cartoon ruotabile");
+
+stage.innerHTML=`
+ <span class="fx07-bubble">✦ FITNEX EVOLUTION</span>
+ <div id="fx07-model">
+  <div class="fx07-part fx07-neck"></div>
+  <div class="fx07-part fx07-leg left">
+   <div class="fx07-shoe"></div>
+  </div>
+  <div class="fx07-part fx07-leg right">
+   <div class="fx07-shoe"></div>
+  </div>
+  <div class="fx07-part fx07-hips"></div>
+  <div class="fx07-part fx07-arm left">
+   <div class="fx07-hand"></div>
+  </div>
+  <div class="fx07-part fx07-arm right">
+   <div class="fx07-hand"></div>
+  </div>
+  <div class="fx07-part fx07-torso"></div>
+  <div class="fx07-part fx07-head">
+   <div class="fx07-hair"></div>
+   <div class="fx07-eyes"></div>
+   <div class="fx07-smile"></div>
+  </div>
+ </div>`;
+
+const controls=document.createElement("div");
+controls.innerHTML=`
+ <p class="fx07-hint">
+  Trascina il personaggio con il dito per ruotarlo.
+ </p>
+ <label for="fx07-rotate">Rotazione avatar</label>
+ <input id="fx07-rotate" type="range"
+ min="-65" max="65" step="1">
+ <div class="fx07-controls">
+  <label>Carnagione
+   <select id="fx07-skin">
+    <option value="light">Chiara</option>
+    <option value="medium">Media</option>
+    <option value="dark">Scura</option>
+   </select>
+  </label>
+  <label>Capelli
+   <select id="fx07-hair">
+    <option value="dark">Scuri</option>
+    <option value="brown">Castani</option>
+    <option value="blond">Biondi</option>
+   </select>
+  </label>
+  <label>Maglia
+   <select id="fx07-shirt">
+    <option value="lime">Lime FITNEX</option>
+    <option value="blue">Azzurra</option>
+    <option value="pink">Rosa</option>
+   </select>
+  </label>
+ </div>`;
+
+const heading=host.querySelector("h1");
+if(heading){
+ heading.insertAdjacentElement("afterend",stage);
+}else{
+ host.prepend(stage);
+}
+stage.insertAdjacentElement("afterend",controls);
+
+const model=stage.querySelector("#fx07-model");
+const rot=controls.querySelector("#fx07-rotate");
+
+function persist(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(settings));
+ }catch(e){
+  console.warn("Salvataggio avatar non disponibile",e);
+ }
+}
+
+function update(){
+ model.style.setProperty("--skin",skins[settings.skin]||skins.medium);
+ model.style.setProperty("--hair",hairs[settings.hair]||hairs.dark);
+ model.style.setProperty("--shirt",shirts[settings.shirt]||shirts.lime);
+ model.style.setProperty("--turn",settings.turn+"deg");
+ rot.value=settings.turn;
+
+ const count=window.fitnexTraining06?.stats?.().history||0;
+ const muscle=Math.min(1.23,1+Math.floor(count/3)*.025);
+ model.style.setProperty("--muscle",muscle.toFixed(3));
+}
+
+for(const key of ["skin","hair","shirt"]){
+ const el=controls.querySelector("#fx07-"+key);
+ el.value=settings[key];
+ el.onchange=()=>{
+  settings[key]=el.value;
+  update();
+  persist();
+ };
+}
+
+rot.oninput=()=>{
+ settings.turn=Number(rot.value);
+ update();
+ persist();
+};
+
+let touchX=null;
+
+stage.addEventListener("pointerdown",e=>{
+ if(e.target.closest("#fx07-model")){
+  touchX=e.clientX;
+  stage.setPointerCapture(e.pointerId);
+ }
+});
+
+stage.addEventListener("pointermove",e=>{
+ if(touchX===null)return;
+ const delta=e.clientX-touchX;
+ touchX=e.clientX;
+ settings.turn=Math.max(-65,Math.min(65,settings.turn+delta*.65));
+ update();
+});
+
+function endTouch(){
+ touchX=null;
+ persist();
+}
+stage.addEventListener("pointerup",endTouch);
+stage.addEventListener("pointercancel",endTouch);
+
+const previousRefresh=window.fitnex06Refresh;
+window.fitnex06Refresh=function(){
+ if(typeof previousRefresh==="function")previousRefresh();
+ update();
+};
+
+const comingSoon=Array.from(host.querySelectorAll(".card"))
+ .find(el=>el.textContent.includes("Personalizzazione")
+ &&el.textContent.includes("In arrivo"));
+
+if(comingSoon)comingSoon.remove();
+
+update();
+})();
+</script>
+<!-- FINE FITNEX 0.7 -->
+
 </body>
 </html>
