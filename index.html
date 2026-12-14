@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#101210">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>FITNEX 0.5</title>
+<title>FITNEX 0.6 · Train. Track. Evolve.</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -208,7 +208,7 @@ outline:3px solid white;
 
 <header>
 <div class="logo">FIT<span class="accent">NEX</span></div>
-<small>V 0.5</small>
+<small>V 0.6</small>
 </header>
 
 <main>
@@ -243,6 +243,8 @@ outline:3px solid white;
 </div>
 </section>
 
+<section id="schede"><div id="fx06-schede"></div></section>
+<section id="avatar"><div id="fx06-avatar"></div></section>
 <section id="profile">
 <h1>Profilo atleta</h1>
 <form id="pf" class="card">
@@ -297,6 +299,7 @@ outline:3px solid white;
 </section>
 
 <section id="workout">
+<div id="fx06-training-landing"></div>
 <h1>Allenamenti</h1>
 <div class="card">
 <h2>Scheda personalizzata</h2>
@@ -484,11 +487,13 @@ let photos=false;
 
 const tabs=[
 ['home','⌂','Home'],
-['workout','💪','Workout'],
+['workout','💪','Allenati'],
+['schede','📋','Schede'],
 ['food','🍎','Dieta'],
 ['progress','📈','Progressi'],
 ['calendar','📅','Agenda'],
-['coach','🤖','Coach']
+['coach','🤖','Coach'],
+['avatar','🧍','Avatar']
 ];
 
 function go(id){
@@ -3539,7 +3544,30 @@ function draw(){
  else if(view==='session')session();
  else if(view==='result')result();
  else home();
+
+ if(window.fitnex06Ready){
+  const target=view==='session'?'workout':'schede';
+  const host=document.getElementById(target);
+  if(host&&root.parentElement!==host)host.prepend(root);
+  go(target);
+  window.fitnex06Refresh?.();
+ }
 }
+
+window.fitnexTraining06={
+ openHome(){view='home';draw()},
+ openSession(){
+  if(db.active){view='session';draw()}
+  else startEmpty();
+ },
+ startEmpty,
+ stats(){return {
+  templates:db.templates.length,
+  history:db.history.length,
+  active:!!db.active,
+  exercises:db.history.reduce((n,h)=>n+(h.exercises||[]).length,0)
+ }}
+};
 
 draw();
 
@@ -3682,6 +3710,126 @@ draw();
 </script>
 <!-- FINE FITNEX 0.5.2 -->
 
+
+
+<!-- FITNEX 0.6 - NAVIGAZIONE, HOME E AVATAR -->
+<style>
+:root{--lime:#b7fa32;--bg:#101210}
+body{padding-bottom:105px}
+header{padding-top:12px;padding-bottom:8px}
+header small{background:#26341d;border:1px solid #435e2c;padding:7px 10px;border-radius:20px;color:#b7fa32;font-weight:800}
+nav{overflow-x:auto;gap:2px;scrollbar-width:none;justify-content:space-between}
+nav::-webkit-scrollbar{display:none}
+nav button{min-width:49px;flex:1 0 0;font-size:9px;padding:8px 0;white-space:nowrap}
+nav span{font-size:19px}
+#home .hero{border:1px solid #4b682e;background:radial-gradient(circle at 100% 0%,#4c7224,#233119 55%,#161d15)}
+#home .hero h2{font-size:28px;line-height:1.15}
+#fx06-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.fx06-tile{background:linear-gradient(145deg,#283421,#1a201a);border:1px solid #3a4934;border-radius:20px;padding:17px;text-align:left;color:#fff;min-height:130px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.fx06-tile b{font-size:17px}.fx06-tile small{font-size:12px}.fx06-ico{font-size:29px}
+.fx06-kicker{color:#b7fa32;letter-spacing:1.7px;font-size:11px;font-weight:800}
+.fx06-split{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fx06-split button{flex-shrink:0}
+#fx06-avatar .card{overflow:hidden}
+.fx06-avatar-stage{background:radial-gradient(ellipse at 50% 40%,#385b27,#182217 70%);border:1px solid #456334;border-radius:24px;padding:15px;display:grid;place-items:center;min-height:310px;position:relative}
+.fx06-avatar-stage svg{max-width:245px;filter:drop-shadow(0 18px 14px #0008)}
+.fx06-level{display:inline-block;background:#304724;border:1px solid #597c3c;color:#b7fa32;border-radius:100px;padding:7px 12px;font-size:12px;font-weight:800}
+.fx06-meter{height:11px;background:#3c4937;border-radius:20px;overflow:hidden}
+.fx06-meter i{display:block;height:100%;background:#b7fa32;border-radius:20px}
+.fx06-action{width:100%;margin-top:8px}
+#fx06-training-landing .card{margin-top:10px}
+#fx06-training-landing button{width:100%}
+#fx051 .panel[data-training-exercise]{margin:9px 0}
+#fx051 .fx52-title{min-height:64px}
+@media(max-width:370px){nav button{font-size:8px;min-width:44px}nav span{font-size:17px}}
+</style>
+<script>
+(function(){
+ 'use strict';
+ const api=window.fitnexTraining06;
+ if(!api)return;
+ const byId=id=>document.getElementById(id);
+ const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+ const action=(text,fn,cls)=>{const b=make('button',text,cls||'');b.type='button';b.onclick=fn;return b};
+ const home=byId('home');
+ const quick=make('div',null);quick.id='fx06-quick';
+ const tiles=[
+  ['📋','Le mie schede','Crea, modifica e duplica',()=>api.openHome()],
+  ['💪','Allenati','Inizia o riprendi',()=>api.openSession()],
+  ['🧍','Il mio avatar','Segui la tua evoluzione',()=>go('avatar')],
+  ['📈','Progressi','Peso e risultati',()=>go('progress')]
+ ];
+ tiles.forEach(([ico,name,sub,fn])=>{
+  const b=make('button',null,'fx06-tile');b.type='button';
+  b.append(make('span',ico,'fx06-ico'),make('b',name),make('small',sub));b.onclick=fn;quick.append(b);
+ });
+ const hero=home.querySelector('.hero');
+ if(hero){
+  const old=hero.querySelectorAll('button');old.forEach(b=>b.remove());
+  hero.append(action('▶ Inizia allenamento',()=>api.openSession(),'fx06-action'));
+  hero.append(action('📋 Le mie schede',()=>api.openHome(),'secondary fx06-action'));
+  hero.after(quick);
+ }
+ const landing=byId('fx06-training-landing');
+ landing.hidden=false;
+ landing.innerHTML='<small class="fx06-kicker">FITNEX TRAINING</small><h1>Allenati oggi.</h1><p class="muted">La tua seduta, senza distrazioni. Le schede sono in una sezione dedicata.</p>';
+ const landingCard=make('div',null,'card hero');
+ const landingHeading=make('h2','Pronto a superarti?');
+ const landingInfo=make('p','Puoi partire da una scheda salvata o creare una seduta libera.');
+ landingCard.append(landingHeading,landingInfo,
+  action('▶ Inizia / Riprendi seduta',()=>api.openSession(),'fx06-action'),
+  action('📋 Scegli una scheda',()=>api.openHome(),'secondary fx06-action'));
+ landing.append(landingCard);
+ const avatar=byId('fx06-avatar');
+ avatar.innerHTML=`<small class="fx06-kicker">FITNEX EVOLUTION</small><h1>Il tuo Avatar</h1>
+ <p class="muted">Un compagno cartoon 3D che cresce con la tua costanza.</p>
+ <div class="fx06-avatar-stage" role="img" aria-label="Avatar cartoon tridimensionale stilizzato con tuta sportiva verde lime">
+ <svg viewBox="0 0 260 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs><linearGradient id="fx06skin" x1="0" x2="1"><stop stop-color="#f5bb85"/><stop offset=".52" stop-color="#dc9768"/><stop offset="1" stop-color="#a96849"/></linearGradient>
+ <linearGradient id="fx06shirt" x1="0" x2="1"><stop stop-color="#d4ff70"/><stop offset=".5" stop-color="#b7fa32"/><stop offset="1" stop-color="#5e9d1c"/></linearGradient>
+ <linearGradient id="fx06pants" x1="0" x2="1"><stop stop-color="#4d5b50"/><stop offset="1" stop-color="#1b2921"/></linearGradient></defs>
+ <ellipse cx="130" cy="299" rx="77" ry="13" fill="#070c07" opacity=".55"/>
+ <path d="M93 185 L88 276 Q88 287 103 287 L117 287 L130 222 L142 287 L157 287 Q171 284 169 274 L165 185Z" fill="url(#fx06pants)"/>
+ <path d="M89 279 L117 280 L118 296 Q112 304 78 299 Q72 292 89 279Z M142 280 L168 279 Q187 291 180 299 Q148 304 142 296Z" fill="#f2f6ec"/>
+ <path d="M97 97 Q79 102 66 127 L51 183 Q48 198 61 203 Q72 207 79 192 L93 158 L91 200 Q130 217 169 200 L166 158 L181 192 Q189 207 202 201 Q211 195 207 183 L193 126 Q180 102 161 97Z" fill="url(#fx06shirt)"/>
+ <path d="M89 110 Q127 131 169 110" fill="none" stroke="#eaffc1" stroke-width="4" opacity=".55"/>
+ <path d="M110 101 L111 86 L149 86 L150 101 Q130 120 110 101Z" fill="url(#fx06skin)"/>
+ <ellipse cx="130" cy="59" rx="48" ry="53" fill="url(#fx06skin)"/>
+ <path d="M84 55 Q75 8 118 4 Q164 -5 177 40 L176 57 Q165 33 151 27 Q117 46 86 43Z" fill="#29231f"/>
+ <ellipse cx="111" cy="61" rx="5" ry="7" fill="#2a231f"/><ellipse cx="148" cy="61" rx="5" ry="7" fill="#2a231f"/>
+ <path d="M118 84 Q130 94 143 84" fill="none" stroke="#7c4437" stroke-width="4" stroke-linecap="round"/>
+ <path d="M113 144 L147 144" stroke="#24480c" stroke-width="3" opacity=".4"/>
+ <text x="130" y="168" text-anchor="middle" font-size="17" font-weight="900" fill="#182516">FX</text>
+ <path d="M53 182 Q47 199 58 206 Q68 212 76 196 M184 194 Q190 212 201 206 Q214 198 207 183" fill="url(#fx06skin)"/>
+ </svg></div>
+ <div class="card"><div class="fx06-split"><div><small class="fx06-kicker">IL TUO LIVELLO</small><h2 id="fx06-level-name" style="margin:7px 0">Starter</h2></div><span class="fx06-level" id="fx06-level">LV 1</span></div>
+ <p id="fx06-progress-label" class="muted"></p><div class="fx06-meter"><i id="fx06-progress-bar" style="width:0%"></i></div>
+ <p class="muted" style="font-size:12px">La forma dell'avatar è illustrativa e non rappresenta una misurazione del tuo corpo. In questa versione il livello aumenta con le sedute completate.</p></div>
+ <div class="card"><h2>Personalizzazione <span class="fx06-level">In arrivo</span></h2><p class="muted">Prossimi aggiornamenti: capelli, outfit, corporatura e animazioni 3D interattive.</p></div>`;
+ function refresh(){
+  const stats=api.stats();
+  const level=1+Math.floor(stats.history/3);
+  const names=['Starter','Rookie','Athlete','Pro','Elite'];
+  byId('fx06-level-name').textContent=names[Math.min(names.length-1,level-1)];
+  byId('fx06-level').textContent='LV '+level;
+  const progress=stats.history%3;
+  byId('fx06-progress-label').textContent=stats.history+' sedute completate · '+(3-progress)+' al prossimo livello';
+  byId('fx06-progress-bar').style.width=(progress/3*100)+'%';
+  landingHeading.textContent=stats.active?'Riprendi il tuo allenamento':'Pronto a superarti?';
+  landingInfo.textContent=stats.templates+' schede salvate · '+stats.history+' sedute completate';
+ }
+ window.fitnex06Refresh=refresh;
+ window.fitnex06Ready=true;
+ const schedeTab=document.querySelector('nav button[data-page="schede"]');
+ if(schedeTab)schedeTab.onclick=()=>api.openHome();
+ // La Home resta la schermata iniziale; le schede vengono spostate nella propria sezione.
+ const trainingRoot=byId('fx051');
+ if(trainingRoot)byId('schede').prepend(trainingRoot);
+ refresh();
+ go('home');
+})();
+</script>
+<!-- FINE FITNEX 0.6 -->
 
 </body>
 </html>
