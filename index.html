@@ -208,7 +208,7 @@ outline:3px solid white;
 
 <header>
 <div class="logo">FIT<span class="accent">NEX</span></div>
-<small>V 2.4</small>
+<small>V 2.5</small>
 </header>
 
 <main>
@@ -4143,7 +4143,7 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){co
 function workouts(){let db={};try{db=JSON.parse(localStorage.getItem('fitnex_training05')||'{}')||{}}catch(e){}
 const seen=new Set();return (Array.isArray(db.history)?db.history:[]).filter(h=>{if(!h||!h.finished)return false;const id=String(h.id||h.started||h.finished);if(seen.has(id))return false;seen.add(id);return Array.isArray(h.exercises)&&h.exercises.length>0}).length}
 const root=document.createElement('div');root.id='fx08-root';
-root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 3D 2.4</div><div class="fx08-loader" id="fx08-loader">Caricamento modello 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><p id="fx13-wearing" class="fx08-hint" aria-live="polite">Completo Hero · Shorts Lime · Sneakers Volt</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
+root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 3D 2.5</div><div class="fx08-loader" id="fx08-loader">Caricamento modello 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><p id="fx13-wearing" class="fx08-hint" aria-live="polite">Completo Hero · Shorts Lime · Sneakers Volt</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
 const oldStage=host.querySelector('.fx06-avatar-stage');if(oldStage)oldStage.hidden=true;
 const heading=host.querySelector('h1');if(heading)heading.insertAdjacentElement('afterend',root);else host.prepend(root);
 const content=root.querySelector('#fx08-content');let tab='locker';let renderer,scene,camera,figure,THREE,frame=0,rot=.25,zoom=8.7,modelReady=false;
@@ -4165,7 +4165,7 @@ async function loadHeroGLB(T, body, gears){
   // Importiamo il loader moderno come modulo, senza modificare il resto dell'app.
   const {GLTFLoader}=await import('https://esm.sh/three@0.147.0/examples/jsm/loaders/GLTFLoader.js?bundle');
   const gltf=await new Promise((resolve,reject)=>new GLTFLoader().load(
-   './FITNEX_HERO_CARTOON_2.3.glb?v=24',resolve,undefined,reject));
+   './FITNEX_HERO_CARTOON_2.5.glb?v=25',resolve,undefined,reject));
   const avatar=gltf.scene;
   if(!avatar)throw new Error('Modello GLB vuoto');
   if(glbAvatar)figure.remove(glbAvatar);
@@ -4176,11 +4176,11 @@ async function loadHeroGLB(T, body, gears){
   avatar.traverse(o=>{if(o.isMesh){glbNodes[o.name]=o;o.castShadow=true;o.receiveShadow=true;
     if(o.material){o.material=o.material.clone();o.material.side=T.DoubleSide;}
   }});
-  refreshGear();
+  try{refreshGear()}catch(gearError){console.warn('FITNEX equipaggiamento:',gearError)}
   if(msg)msg.remove();
   root.querySelector('#fx08-scene').classList.add('fx16-loaded');
  } catch(err){
-  if(msg)msg.textContent='Nuovo avatar non disponibile. Controlla il file GLB e la connessione.';
+  if(msg){if(glbLoaded)msg.remove();else msg.textContent='Modello 3D non caricato: controlla il nome FITNEX_HERO_CARTOON_2.5.glb su GitHub e la connessione.';}
   console.error('FITNEX GLB:',err);
  }
 }
