@@ -208,7 +208,7 @@ outline:3px solid white;
 
 <header>
 <div class="logo">FIT<span class="accent">NEX</span></div>
-<small>V 2.5</small>
+<small>V 2.6</small>
 </header>
 
 <main>
@@ -216,7 +216,7 @@ outline:3px solid white;
 <section id="home" class="on" aria-label="Dashboard FITNEX">
 <div class="fx20-intro"><div><small>TRAIN. TRACK. EVOLVE.</small><h1 id="welcome">Il tuo percorso fitness</h1><p>Pronto a superare i tuoi limiti?</p></div><button class="fx20-profile-icon" type="button" onclick="go('profile')" aria-label="Apri profilo">♙</button></div>
 <div class="fx18-overview card fx20-overview"><h2>Panoramica atleta</h2><div class="fx18-overview-grid"><div><span class="fx20-stat-icon">♢</span><small>Allenamenti</small><strong id="fx18-sessions">0</strong></div><div><span class="fx20-stat-icon">▤</span><small>Schede</small><strong id="fx18-plans">0</strong></div><div><span class="fx20-stat-icon">▣</span><small>Ultimo peso</small><strong id="fx18-weight">—</strong></div></div></div>
-<button class="fx20-primary" type="button" onclick="window.fitnexTraining06?.openSession?.()"><span>▶</span> Inizia allenamento <span aria-hidden="true">›</span></button>
+<button class="fx20-primary" type="button" onclick="window.fitnexWorkout26?.open?.()"><span>▶</span> Inizia allenamento <span aria-hidden="true">›</span></button>
 <div class="fx20-links"><button type="button" onclick="go('workout')"><span class="fx20-link-icon">♢</span><b>Workout</b><span class="fx20-arrow">›</span></button><button type="button" onclick="go('food')"><span class="fx20-link-icon">◉</span><b>Dieta</b><span class="fx20-arrow">›</span></button><button type="button" onclick="go('progress')"><span class="fx20-link-icon">▥</span><b>Progressi</b><span class="fx20-arrow">›</span></button><button type="button" onclick="go('profile')"><span class="fx20-link-icon">♙</span><b>Profilo</b><span class="fx20-arrow">›</span></button></div>
 <div class="fx20-daily card"><div><div><small>CALORIE OGGI</small><strong><span id="homeKcal">0</span> <small>kcal</small></strong></div><div><small>ACQUA OGGI</small><strong id="waterText">0 L</strong></div></div><div class="fx20-water"><button type="button" onclick="waterAdd(.25)">+ 250 ml</button><button type="button" class="secondary" onclick="waterAdd(-.25)">− 250 ml</button></div></div>
 <p id="summary" class="fx20-summary"></p>
@@ -3501,6 +3501,8 @@ function draw(){
 
 window.fitnexTraining06={
  openHome(){view='home';draw()},
+ startById(id){const t=db.templates.find(x=>String(x.id)===String(id));if(t)startTemplate(t);},
+ resume(){if(db.active){view='session';draw();}},
  openSession(){
   if(db.active){view='session';draw()}
   else startEmpty();
@@ -4495,6 +4497,90 @@ nav button.active{color:#b7fa32}
  function setMode(mode){const photo=mode!=='3d';host.classList.toggle('fx22-image-mode',photo);host.classList.toggle('fx22-3d-mode',!photo);imageButton.classList.toggle('active',photo);modelButton.classList.toggle('active',!photo);imageButton.setAttribute('aria-pressed',String(photo));modelButton.setAttribute('aria-pressed',String(!photo));try{localStorage.setItem('fitnex_avatar22_view',photo?'image':'3d')}catch(e){}if(!photo&&typeof window.fitnex06Refresh==='function')window.fitnex06Refresh()}
  imageButton.addEventListener('click',()=>setMode('image'));modelButton.addEventListener('click',()=>setMode('3d'));
  setMode('3d');
+})();
+</script>
+<!-- FITNEX 2.6 WORKOUT SMART: preserve training05 records -->
+<style id="fx26-css">
+#fx26{color:#f3f6f1;padding:4px 0 24px;font-family:inherit}
+#fx26 *{box-sizing:border-box}
+#fx26 .eyebrow{color:#b7fa32;font-size:11px;letter-spacing:1.6px;font-weight:800;margin:10px 0}
+#fx26 h1{font-size:30px;letter-spacing:-.7px;margin:6px 0 5px}
+#fx26 .sub{color:#a7b3a5;font-size:13px;line-height:1.5;margin:0 0 18px}
+#fx26 .panel{border:1px solid #354830;background:linear-gradient(145deg,#1a251a,#121812);border-radius:19px;padding:17px;margin:12px 0}
+#fx26 .panel h2{font-size:18px;margin:0 0 10px}
+#fx26 .meta{font-size:12px;color:#a8b6a4}
+#fx26 .flex{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#fx26 .grow{flex:1;min-width:0}
+#fx26 .tag{font-size:11px;color:#b7fa32;background:#283a22;border-radius:20px;padding:6px 10px;white-space:nowrap}
+#fx26 button{border:1px solid #4b643a;border-radius:13px;min-height:44px;padding:10px 14px;background:#24311f;color:#f6faf3;font-size:14px;font-weight:750;cursor:pointer}
+#fx26 button:active{transform:scale(.985)}
+#fx26 button:focus-visible{outline:2px solid #b7fa32;outline-offset:2px}
+#fx26 .primary{background:#b7fa32;border-color:#b7fa32;color:#10170d}
+#fx26 .wide{width:100%;margin-top:11px}
+#fx26 .row{padding:14px 0;border-top:1px solid #30402e}
+#fx26 .row:first-of-type{border-top:0}
+#fx26 .row h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}
+#fx26 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#fx26 .actions button{flex:1}
+#fx26 .empty{color:#b3beb0;line-height:1.5;font-size:13px}
+#fx26 .session-note{font-size:13px;color:#b7fa32;margin-top:9px}
+#fx26 .history-item{padding:9px 0;border-bottom:1px solid #293929;font-size:13px;color:#bdc7ba}
+#workout.fx26-picker > :not(#fx26){display:none!important}
+#workout.fx26-session > #fx26{display:none!important}
+#fx051 .panel{border-radius:17px}
+#fx051 button{min-height:43px;border-radius:12px}
+#fx051 input[type="checkbox"]{accent-color:#b7fa32;min-width:25px;min-height:25px}
+</style>
+<script id="fx26-js">
+(function(){
+'use strict';
+const section=document.getElementById('workout');
+if(!section)return;
+const root=document.createElement('div');root.id='fx26';section.prepend(root);
+const KEY='fitnex_training05';
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=()=>window.fitnexTraining06;
+function isActive(){return !!read().active}
+function showPicker(){
+ const d=read(),templates=Array.isArray(d.templates)?d.templates:[],history=Array.isArray(d.history)?d.history:[];
+ section.classList.remove('fx26-session');section.classList.add('fx26-picker');
+ let html='<div class="eyebrow">FITNEX · WORKOUT SMART</div><h1>Il tuo allenamento</h1><p class="sub">Scegli una scheda e inizia. Le serie e i carichi si salvano automaticamente.</p>';
+ if(d.active){html+='<div class="panel"><div class="flex"><div class="grow"><h2>Sessione in corso</h2><div class="meta">'+esc(d.active.name||'Allenamento')+'</div></div><span class="tag">In corso</span></div><button class="primary wide" data-action="resume">▶ Riprendi allenamento</button></div>'}
+ html+='<div class="panel"><div class="flex"><h2>Le mie schede</h2><span class="tag">'+templates.length+' schede</span></div>';
+ if(!templates.length)html+='<p class="empty">Non hai ancora schede. Creane una per iniziare ad allenarti.</p>';
+ templates.forEach(t=>{const n=Array.isArray(t.exercises)?t.exercises.length:0;html+='<div class="row"><div class="flex"><div class="grow"><h3>'+esc(t.name||'Scheda')+'</h3><div class="meta">'+n+' eserciz'+(n===1?'io':'i')+'</div></div><span class="tag">Scheda</span></div><div class="actions"><button class="primary" data-action="start" data-id="'+esc(t.id)+'">▶ Inizia</button><button data-action="manage">Modifica</button></div></div>'});
+ html+='<button class="wide" data-action="manage">＋ Crea o gestisci schede</button></div>';
+ html+='<div class="panel"><h2>Ultimi allenamenti</h2>';
+ if(!history.length)html+='<p class="empty">Qui compariranno le sessioni completate.</p>';
+ history.slice(-3).reverse().forEach(h=>{let date='';try{date=new Date(h.finished||h.started).toLocaleDateString('it-IT')}catch{}html+='<div class="history-item">'+esc(h.name||'Allenamento')+' · '+esc(date)+'</div>'});
+ html+='<button class="wide" data-action="manage">Apri storico e schede</button></div>';
+ root.innerHTML=html;
+}
+function open(){window.go('workout');showPicker()}
+root.addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-action]');if(!btn)return;
+ const action=btn.dataset.action;
+ if(action==='manage'){section.classList.remove('fx26-picker');api()?.openHome?.();return}
+ if(action==='resume'){section.classList.remove('fx26-picker');section.classList.add('fx26-session');api()?.resume?.();return}
+ if(action==='start'){
+  const id=btn.dataset.id;
+  // Existing training module handles data creation and persistence.
+  section.classList.remove('fx26-picker');section.classList.add('fx26-session');
+  api()?.startById?.(id);
+  if(!isActive())showPicker();
+ }
+});
+const previousGo=window.go;
+window.go=function(id){
+ const result=previousGo.apply(this,arguments);
+ if(id==='workout'){
+  if(isActive()){section.classList.remove('fx26-picker');section.classList.add('fx26-session')}
+  else showPicker();
+ }else{section.classList.remove('fx26-picker','fx26-session')}
+ return result;
+};
+window.fitnexWorkout26={open,refresh:showPicker};
 })();
 </script>
 </body>
