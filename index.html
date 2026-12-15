@@ -208,7 +208,7 @@ outline:3px solid white;
 
 <header>
 <div class="logo">FIT<span class="accent">NEX</span></div>
-<small>V 2.3</small>
+<small>V 2.4</small>
 </header>
 
 <main>
@@ -4143,7 +4143,7 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){co
 function workouts(){let db={};try{db=JSON.parse(localStorage.getItem('fitnex_training05')||'{}')||{}}catch(e){}
 const seen=new Set();return (Array.isArray(db.history)?db.history:[]).filter(h=>{if(!h||!h.finished)return false;const id=String(h.id||h.started||h.finished);if(seen.has(id))return false;seen.add(id);return Array.isArray(h.exercises)&&h.exercises.length>0}).length}
 const root=document.createElement('div');root.id='fx08-root';
-root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 3D 2.3</div><div class="fx08-loader" id="fx08-loader">Caricamento modello 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><p id="fx13-wearing" class="fx08-hint" aria-live="polite">Completo Hero · Shorts Lime · Sneakers Volt</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
+root.innerHTML='<div class="fx08-scene" id="fx08-scene"><div class="fx08-top">✦ FITNEX HERO 3D 2.4</div><div class="fx08-loader" id="fx08-loader">Caricamento modello 3D…</div></div><p class="fx08-hint">Trascina per ruotare a 360° · Pizzica per avvicinare</p><p id="fx13-wearing" class="fx08-hint" aria-live="polite">Completo Hero · Shorts Lime · Sneakers Volt</p><div class="fx08-stats"><div class="fx08-stat"><strong id="fx08-count">0</strong><small>ALLENAMENTI</small></div><div class="fx08-stat"><strong id="fx08-xp">0</strong><small>XP</small></div><div class="fx08-stat"><strong id="fx08-unlocks">0</strong><small>OGGETTI</small></div></div><div class="fx08-tabs"><button type="button" data-tab="locker" class="active">🎒 Spogliatoio</button><button type="button" data-tab="goals">🏆 Traguardi</button><button type="button" data-tab="style">🎨 Aspetto</button></div><div id="fx08-content"></div>';
 const oldStage=host.querySelector('.fx06-avatar-stage');if(oldStage)oldStage.hidden=true;
 const heading=host.querySelector('h1');if(heading)heading.insertAdjacentElement('afterend',root);else host.prepend(root);
 const content=root.querySelector('#fx08-content');let tab='locker';let renderer,scene,camera,figure,THREE,frame=0,rot=.25,zoom=8.7,modelReady=false;
@@ -4157,34 +4157,32 @@ if(tab==='goals'){const title=document.createElement('div');title.className='car
 items.forEach(item=>{const unlocked=n>=item.need;const equipped=state.equipped[item.slot]===item.id;const row=document.createElement('div');row.className='fx08-item'+(unlocked?'':' locked');const icon=document.createElement('span');icon.className='emoji';icon.textContent=item.icon;const detail=document.createElement('div');detail.className='detail';const name=document.createElement('strong');name.textContent=item.name;const desc=document.createElement('small');desc.textContent=item.desc+' · '+item.need+' sedute';detail.append(name,desc);const b=document.createElement('button');b.type='button';b.textContent=!unlocked?'🔒 '+item.need:equipped?'Rimuovi':'Equipaggia';b.disabled=!unlocked;b.className=equipped?'secondary':'';b.onclick=()=>{if(equipped)delete state.equipped[item.slot];else state.equipped[item.slot]=item.id;store();refreshGear();drawContent();const status=root.querySelector('#fx13-wearing');if(status)status.scrollIntoView({block:'nearest',behavior:'smooth'})};row.append(icon,detail,b);content.append(row)})}
 root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;root.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));drawContent()});
 function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js';s.onload=()=>window.THREE?resolve(window.THREE):reject(Error('Libreria 3D non disponibile'));s.onerror=()=>reject(Error('Connessione necessaria per il primo caricamento 3D'));document.head.append(s)})}
-function loadHeroGLB(T){
- const stage=root.querySelector('#fx08-scene');const msg=root.querySelector('#fx08-loader');
- const script=document.createElement('script');
- script.src='https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js';
- script.onload=()=>{
-  if(!T.GLTFLoader){if(msg)msg.textContent='Caricatore GLB non disponibile. Controlla la connessione.';return}
-  new T.GLTFLoader().load('./FITNEX_HERO_CARTOON_2.3.glb?v=23',gltf=>{
-   const avatar=gltf.scene;
-   // Un solo personaggio: elimina definitivamente la mesh procedurale.
-   // Gli accessori sono spostati in un gruppo indipendente.
-   if(glbAvatar)figure.remove(glbAvatar);
-   figure.remove(body);
-   figure.add(avatar);
-   figure.add(gears);
-   glbLoaded=true;
-   glbAvatar=avatar;
-   avatar.traverse(o=>{if(o.isMesh){glbNodes[o.name]=o;o.castShadow=true;o.receiveShadow=true;
-     if(o.material){o.material=o.material.clone();o.material.side=T.DoubleSide;}
-   }});
-   // Il vecchio guardaroba era collegato al corpo rimosso; ora gli accessori
-   // restano visibili perché il loro gruppo è figlio diretto di figure.
-   refreshGear();
-   if(msg)msg.remove();
-   root.querySelector('#fx08-scene').classList.add('fx16-loaded');
-  },undefined,e=>{if(msg)msg.textContent='GLB non caricato: verifica FITNEX_HERO_CARTOON_2.3.glb nella cartella principale GitHub';console.error(e)});
- };
- script.onerror=()=>{if(msg)msg.textContent='Caricatore GLB non disponibile. Serve una connessione internet.'};
- document.head.appendChild(script);
+async function loadHeroGLB(T, body, gears){
+ const msg=root.querySelector('#fx08-loader');
+ try {
+  if(msg)msg.textContent='Caricamento nuovo avatar 3D…';
+  // Il vecchio loader non esiste più nella distribuzione Three.js usata dall'app.
+  // Importiamo il loader moderno come modulo, senza modificare il resto dell'app.
+  const {GLTFLoader}=await import('https://esm.sh/three@0.147.0/examples/jsm/loaders/GLTFLoader.js?bundle');
+  const gltf=await new Promise((resolve,reject)=>new GLTFLoader().load(
+   './FITNEX_HERO_CARTOON_2.3.glb?v=24',resolve,undefined,reject));
+  const avatar=gltf.scene;
+  if(!avatar)throw new Error('Modello GLB vuoto');
+  if(glbAvatar)figure.remove(glbAvatar);
+  figure.remove(body);
+  figure.add(avatar);
+  figure.add(gears);
+  glbLoaded=true;glbAvatar=avatar;glbNodes={};
+  avatar.traverse(o=>{if(o.isMesh){glbNodes[o.name]=o;o.castShadow=true;o.receiveShadow=true;
+    if(o.material){o.material=o.material.clone();o.material.side=T.DoubleSide;}
+  }});
+  refreshGear();
+  if(msg)msg.remove();
+  root.querySelector('#fx08-scene').classList.add('fx16-loaded');
+ } catch(err){
+  if(msg)msg.textContent='Nuovo avatar non disponibile. Controlla il file GLB e la connessione.';
+  console.error('FITNEX GLB:',err);
+ }
 }
 function recolorGLB(top,bottom,shoes){
  if(!glbAvatar)return;
@@ -4346,7 +4344,7 @@ if(held==='plates'){for(const side of [-1,1]){const disc=cylinder(gears,rubber,.
 if(held==='barbell'){const g=new T.Group();g.position.set(0,1.82,.48);gears.add(g);const rod=cylinder(g,steel,.055,.055,3.2,0,0,0);rod.rotation.z=Math.PI/2;for(const x of [-1.30,1.30]){for(const dx of [-.10,.10]){const disc=cylinder(g,rubber,.37,.37,.10,x+dx,0,0,48);disc.rotation.z=Math.PI/2}const lock=cylinder(g,steel,.14,.14,.10,x+(x>0?.23:-.23),0,0);lock.rotation.z=Math.PI/2}}
 if(held==='elastic'){const points=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI*2;points.push(new T.Vector3(Math.cos(t)*.55+.96,1.80+Math.sin(t)*.64,.49))}mesh(gears,new T.TubeGeometry(new T.CatmullRomCurve3(points,true),64,.035,8,true),lime)}
 }
-refreshGear=equipment;equipment();modelReady=true;loadHeroGLB(T);
+refreshGear=equipment;equipment();modelReady=true;loadHeroGLB(T,body,gears);
 let dragging=false,lastX=0,lastY=0,pointers=new Map(),pinch=0;
 stage.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const p=[...pointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinch)zoom=Math.max(6,Math.min(12,zoom+(pinch-d)*.015));pinch=d}else if(dragging){rot+=(e.clientX-lastX)*.012;lastX=e.clientX;lastY=e.clientY}});
