@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#101210">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>FITNEX 1.8 · Train. Track. Evolve.</title>
+<title>FITNEX 1.9 · Train. Track. Evolve.</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -208,7 +208,7 @@ outline:3px solid white;
 
 <header>
 <div class="logo">FIT<span class="accent">NEX</span></div>
-<small>V 1.8</small>
+<small>V 1.9</small>
 </header>
 
 <main>
@@ -313,8 +313,8 @@ outline:3px solid white;
   <h2>Il tuo allenamento</h2>
   <p>Gestisci le schede e avvia una seduta dalla stessa sezione.</p>
   <div class="fx18-workout-actions">
-    <button type="button" onclick="window.fitnexTraining06?.openHome?.() || go('schede')">📋 Le mie schede</button>
-    <button type="button" class="secondary" onclick="window.fitnexTraining06?.openSession?.()">▶ Allenati</button>
+    <button type="button" onclick="go('schede');window.fitnexTraining06?.openHome?.()">📋 Le mie schede</button>
+    <button type="button" class="secondary" onclick="go('workout');window.fitnexTraining06?.openSession?.()">▶ Allenati</button>
   </div>
 </div>
 
@@ -4440,7 +4440,7 @@ const oldCard=[...host.querySelectorAll('.card')].find(x=>x.textContent.includes
 #fx08-root .fx08-item button:active{transform:scale(.97)}
 </style>
 
-<!-- FITNEX 1.8 - INTERFACCIA 5 SEZIONI -->
+<!-- FITNEX 1.9 - INTERFACCIA 5 SEZIONI -->
 <style>
 nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px!important;overflow:visible!important;padding:8px 4px max(8px,env(safe-area-inset-bottom))!important}
 nav button{min-width:0!important;width:100%;font-size:11px!important;white-space:normal!important;padding:10px 1px!important;line-height:1.35}
@@ -4479,6 +4479,29 @@ nav button.active{color:#b7fa32}
  updateOverview();
 })();
 </script>
-<!-- FINE FITNEX 1.8 -->
+<!-- FINE FITNEX 1.9 -->
+
+<!-- FITNEX 1.9 - DASHBOARD / NAVIGAZIONE -->
+<style id="fx19-dashboard">
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:1000;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#151a16!important;border-top:1px solid #33452a;box-shadow:0 -8px 25px #0007}
+#nav button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:62px;min-width:0!important;padding:7px 1px!important;font-weight:700;font-size:11px!important}
+#nav button span{font-size:23px!important;margin:0!important;line-height:1.2}
+#nav button.active{color:#b7fa32!important}
+#home .fx18-overview{border-radius:22px;box-shadow:0 12px 30px #0003}
+#home .fx18-overview-grid strong{font-variant-numeric:tabular-nums}
+#progress .fx19-chart-hint{color:#a6b69e;font-size:13px;margin:12px 0}
+@media(max-width:390px){#nav button{font-size:10px!important}}
+</style>
+<script>
+(function(){
+ const nav=document.getElementById('nav');
+ const names={home:'Home',workout:'Workout',food:'Dieta',progress:'Progressi',avatar:'Avatar'};
+ if(nav){Array.from(nav.querySelectorAll('button')).forEach(b=>{if(!names[b.dataset.page])b.remove()});}
+ const graphNode=document.getElementById('graph');
+ if(graphNode){const hint=document.createElement('p');hint.className='fx19-chart-hint';hint.textContent='Registra almeno due pesi per visualizzare il grafico aggiornato.';graphNode.parentElement.insertBefore(hint,graphNode);}
+ const priorGo=window.go;
+ if(typeof priorGo==='function')window.go=function(page){priorGo(page);if(page==='progress'&&typeof window.graph==='function')window.graph();};
+})();
+</script>
 </body>
 </html>
