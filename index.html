@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#101210">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>FITNEX 1.7 · Train. Track. Evolve.</title>
+<title>FITNEX 1.8 · Train. Track. Evolve.</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -208,12 +208,21 @@ outline:3px solid white;
 
 <header>
 <div class="logo">FIT<span class="accent">NEX</span></div>
-<small>V 1.7</small>
+<small>V 1.8</small>
 </header>
 
 <main>
 
 <section id="home" class="on">
+<div class="fx18-overview card">
+  <small class="fx18-kicker">PANORAMICA ATLETA</small>
+  <div class="fx18-overview-grid">
+    <div><small>Allenamenti</small><strong id="fx18-sessions">0</strong></div>
+    <div><small>Schede</small><strong id="fx18-plans">0</strong></div>
+    <div><small>Ultimo peso</small><strong id="fx18-weight">—</strong></div>
+  </div>
+  <button type="button" class="secondary" onclick="go('profile')">⚙ Modifica profilo</button>
+</div>
 <small>TRAIN. TRACK. EVOLVE.</small>
 <h1 id="welcome">Il tuo percorso fitness</h1>
 <div class="card hero">
@@ -299,6 +308,16 @@ outline:3px solid white;
 </section>
 
 <section id="workout">
+<div class="fx18-workout-tools card">
+  <small class="fx18-kicker">FITNEX WORKOUT</small>
+  <h2>Il tuo allenamento</h2>
+  <p>Gestisci le schede e avvia una seduta dalla stessa sezione.</p>
+  <div class="fx18-workout-actions">
+    <button type="button" onclick="window.fitnexTraining06?.openHome?.() || go('schede')">📋 Le mie schede</button>
+    <button type="button" class="secondary" onclick="window.fitnexTraining06?.openSession?.()">▶ Allenati</button>
+  </div>
+</div>
+
 <div id="fx06-training-landing"></div>
 <h1>Allenamenti</h1>
 <div class="card">
@@ -487,12 +506,9 @@ let photos=false;
 
 const tabs=[
 ['home','⌂','Home'],
-['workout','💪','Allenati'],
-['schede','📋','Schede'],
+['workout','💪','Workout'],
 ['food','🍎','Dieta'],
 ['progress','📈','Progressi'],
-['calendar','📅','Agenda'],
-['coach','🤖','Coach'],
 ['avatar','🧍','Avatar']
 ];
 
@@ -4423,5 +4439,46 @@ const oldCard=[...host.querySelectorAll('.card')].find(x=>x.textContent.includes
 #fx08-root .fx08-item button{touch-action:manipulation}
 #fx08-root .fx08-item button:active{transform:scale(.97)}
 </style>
+
+<!-- FITNEX 1.8 - INTERFACCIA 5 SEZIONI -->
+<style>
+nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px!important;overflow:visible!important;padding:8px 4px max(8px,env(safe-area-inset-bottom))!important}
+nav button{min-width:0!important;width:100%;font-size:11px!important;white-space:normal!important;padding:10px 1px!important;line-height:1.35}
+nav button span{display:block;font-size:23px!important;margin-bottom:4px}
+nav button.active{color:#b7fa32}
+.fx18-kicker{color:#b7fa32;letter-spacing:1.4px;font-weight:800}
+.fx18-overview{border:1px solid #405b2b;background:linear-gradient(145deg,#202b1b,#151a15);margin-bottom:15px}
+.fx18-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.fx18-overview-grid>div{border:1px solid #34442c;background:#111711;border-radius:13px;padding:12px 7px;text-align:center;min-width:0}
+.fx18-overview-grid small{display:block;color:#aab8a2;font-size:11px}
+.fx18-overview-grid strong{display:block;color:#b7fa32;font-size:24px;margin-top:6px;overflow-wrap:anywhere}
+.fx18-workout-tools{margin:8px 0 16px;border:1px solid #405b2b}
+.fx18-workout-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fx18-workout-actions button{min-width:0;padding:12px 6px}
+#progress #graph svg{width:100%;height:auto;max-height:230px;background:#151d13;border-radius:15px;margin-top:14px}
+@media(max-width:360px){nav button{font-size:9px!important}nav button span{font-size:20px!important}}
+</style>
+<script>
+(function(){
+ function updateOverview(){
+   try{
+     const raw=JSON.parse(localStorage.getItem('fitnex_training05')||'{}');
+     const sessions=Array.isArray(raw.history)?raw.history.length:0;
+     const plans=Array.isArray(raw.templates)?raw.templates.length:0;
+     const saved=JSON.parse(localStorage.getItem('fitnex_weights')||'[]');
+     const last=Array.isArray(saved)&&saved.length?saved[saved.length-1]:null;
+     const weight=last?(Number(last.weight)||Number(last.value)||0):0;
+     document.getElementById('fx18-sessions').textContent=sessions;
+     document.getElementById('fx18-plans').textContent=plans;
+     document.getElementById('fx18-weight').textContent=weight?weight.toLocaleString('it-IT')+' kg':'—';
+   }catch(e){console.warn('Panoramica FITNEX:',e)}
+ }
+ const previousGo=window.go;
+ if(typeof previousGo==='function')window.go=function(page){previousGo(page);updateOverview()};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateOverview()});
+ updateOverview();
+})();
+</script>
+<!-- FINE FITNEX 1.8 -->
 </body>
 </html>
