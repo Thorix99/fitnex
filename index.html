@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#101210">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>FITNEX 2.0 · Train. Track. Evolve.</title>
+<title>FITNEX 2.1 · Train. Track. Evolve.</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -208,7 +208,7 @@ outline:3px solid white;
 
 <header>
 <div class="logo">FIT<span class="accent">NEX</span></div>
-<small>V 2.0</small>
+<small>V 2.1</small>
 </header>
 
 <main>
@@ -320,75 +320,23 @@ outline:3px solid white;
 </div>
 </section>
 
-<section id="food">
-<small>SMART NUTRITION</small>
-<h1>La tua dieta</h1>
-
-<div class="card hero">
-<small>CALORIE ASSUNTE OGGI</small>
-<div class="number" id="dailyKcal">0 kcal</div>
-<p id="target"></p>
-<small>Fabbisogno indicativo di mantenimento per adulti sani.</small>
-</div>
-
-<div class="card">
-<h2>Equilibrio giornaliero</h2>
-<div id="dailyRating"></div>
-<small>Confronto indicativo con una ripartizione energetica di riferimento. Non è un giudizio sulla salute del pasto.</small>
-</div>
-
-<div class="card">
-<h2>Componi il tuo pasto</h2>
-<select id="mealType">
-<option>Colazione</option>
-<option>Pranzo</option>
-<option>Cena</option>
-<option>Spuntino</option>
-</select>
-<div id="basket"></div>
-<div class="number" id="mealKcal">0 kcal</div>
-<div id="mealRating"></div>
-<button onclick="saveMeal()">Salva pasto</button>
-<button class="secondary" onclick="clearBasket()">Svuota</button>
-</div>
-
-<div class="card">
-<h2>Catalogo alimentare</h2>
-<input id="foodSearch" placeholder="Cerca un alimento..." oninput="resetCatalog()">
-<select id="category" onchange="resetCatalog()">
-<option value="">Tutte le categorie</option>
-</select>
-<small id="foodCount"></small>
-<p>
-<button class="secondary" onclick="enablePhotos()">Carica fotografie online</button>
-</p>
-<div id="catalog" class="grid"></div>
-<button id="moreFoods" onclick="showMore()">Mostra altri alimenti</button>
-</div>
-
-<div class="card">
-<h2>Alimento personalizzato</h2>
-<form id="customFood">
-<input name="name" placeholder="Nome alimento" required>
-<input name="calories" type="number" min="0" max="900" step=".1" placeholder="kcal per 100 g" required>
-<button>Aggiungi al catalogo</button>
-</form>
-<small>Gli alimenti senza dati nutrizionali completi non ricevono una valutazione dei macronutrienti.</small>
-</div>
-
-<div class="card">
-<h2>Diario alimentare</h2>
-<label>Data
-<input type="date" id="diaryDate" onchange="renderDiary()">
-</label>
-<div id="diary"></div>
-</div>
-
-<small>
-Valori medi indicativi per 100 g di parte edibile.
-Controlla sempre se il peso si riferisce
-all'alimento crudo o cotto.
-</small>
+<section id="food" class="fx21-diet">
+ <div class="fx21-title"><div><small>FITNEX · SMART NUTRITION</small><h1>Dieta</h1><p>Registra i pasti in pochi tocchi.</p></div><span class="fx21-title-icon" aria-hidden="true">◉</span></div>
+ <div class="fx21-tabs" role="group" aria-label="Sezioni dieta">
+  <button type="button" class="fx21-tab active" data-fx21tab="today" onclick="fx21Tab('today')">Oggi</button>
+  <button type="button" class="fx21-tab" data-fx21tab="add" onclick="fx21Tab('add')">+ Alimenti</button>
+  <button type="button" class="fx21-tab" data-fx21tab="history" onclick="fx21Tab('history')">Diario</button>
+ </div>
+ <div id="fx21-today" class="fx21-panel">
+  <div class="card fx21-summary"><div class="fx21-summary-head"><span>Riepilogo di oggi</span><small>Valori indicativi</small></div><div class="fx21-kcal"><strong id="dailyKcal">0 kcal</strong><span>consumate</span></div><p id="target"></p><div id="dailyRating"></div><small>Calorie e percentuali sono stime basate sui dati degli alimenti inseriti.</small></div>
+  <div class="card fx21-meals"><div class="fx21-heading"><h2>I tuoi pasti</h2><button type="button" class="fx21-small-primary" onclick="fx21NewMeal()">+ Aggiungi</button></div><div id="fx21-today-list"></div></div>
+ </div>
+ <div id="fx21-add" class="fx21-panel" hidden>
+  <div class="card fx21-compose"><h2>Componi il pasto</h2><label for="mealType">Tipo di pasto</label><select id="mealType" onchange="fx21MealTypeChanged()"><option>Colazione</option><option>Pranzo</option><option>Cena</option><option>Spuntino</option></select><div id="fx21-quick-types" class="fx21-chips"></div><div id="basket"></div><div class="fx21-total"><span>Totale stimato</span><strong id="mealKcal">0 kcal</strong></div><div id="mealRating"></div><div class="fx21-actions"><button type="button" onclick="saveMeal()">✓ Salva pasto</button><button type="button" class="secondary" onclick="clearBasket()">Svuota</button></div></div>
+  <div class="card fx21-catalog"><h2>Scegli gli alimenti</h2><input id="foodSearch" type="search" placeholder="Cerca: pasta, pollo, mela..." autocomplete="off" oninput="resetCatalog()"><div class="fx21-filters"><select id="category" aria-label="Categoria alimento" onchange="resetCatalog()"><option value="">Tutte le categorie</option></select><button type="button" class="secondary" id="fx21-photo-toggle" onclick="enablePhotos()">Foto: attive</button></div><small id="foodCount"></small><div id="catalog" class="grid"></div><button type="button" class="secondary fx21-more" id="moreFoods" onclick="showMore()">Mostra altri alimenti</button><small>Le fotografie sono illustrative, non identificano un prodotto specifico. Richiedono Internet.</small></div>
+  <details class="card fx21-custom"><summary>+ Crea alimento personalizzato</summary><form id="customFood"><input name="name" placeholder="Nome alimento" required><input name="calories" type="number" min="0" max="900" step=".1" placeholder="kcal per 100 g (stima)" required><button>Salva nel catalogo</button></form><small>Se non conosci i macronutrienti, le percentuali non saranno calcolate.</small></details>
+ </div>
+ <div id="fx21-history" class="fx21-panel" hidden><div class="card"><h2>Diario alimentare</h2><label for="diaryDate">Seleziona la data</label><input type="date" id="diaryDate" onchange="renderDiary()"><div id="diary"></div></div></div>
 </section>
 
 <section id="progress">
@@ -472,7 +420,7 @@ let custom=read('customFoods',[]);
 let basket=[];
 let clock;
 let catalogLimit=12;
-let photos=false;
+let photos=true;
 
 const tabs=[
 ['home','⌂','Home'],
@@ -764,7 +712,9 @@ const photoCache=new Map();
 let photoQueue=Promise.resolve();
 
 function enablePhotos(){
-photos=true;
+photos=!photos;
+const toggle=q('fx21-photo-toggle');
+if(toggle)toggle.textContent=photos?'Foto: attive':'Foto: disattivate';
 renderCatalog();
 }
 
@@ -869,13 +819,13 @@ kcal.className='food-kcal';
 kcal.textContent=f.k+' kcal / 100 g';
 
 const button=document.createElement('button');
-button.textContent='+ Aggiungi';
+button.textContent='+ Aggiungi 100 g';
 button.onclick=()=>addFood(f);
 
 card.append(image,name,kcal,button);
 q('catalog').append(card);
 
-loadPhoto(f,image);
+if(photos && filtered.indexOf(f)<6)loadPhoto(f,image);
 });
 
 q('moreFoods').hidden=
@@ -893,6 +843,7 @@ renderCatalog();
 }
 
 function addFood(food){
+if(typeof fx21Tab==='function')fx21Tab('add',false);
 const existing=basket.find(f=>f.id===food.id);
 
 if(existing){
@@ -936,66 +887,25 @@ return t;
 }
 
 function rating(container,t){
-const box=q(container);
-box.replaceChildren();
-
-if(t.unknown){
-box.textContent=
-'Valutazione non disponibile: dati nutrizionali incompleti.';
-return;
-}
-
-const energy=[
-t.protein*4,
-t.carbs*4,
-t.fat*9
-];
-
-const total=energy.reduce((a,b)=>a+b,0);
-
-if(total<=0){
-box.textContent='Nessuna valutazione disponibile.';
-return;
-}
-
-const names=['Proteine','Carboidrati','Grassi'];
-
-/*
-Ripartizione energetica illustrativa:
-proteine 25%, carboidrati 45%, grassi 30%.
-Le soglie non sono una diagnosi
-e non misurano la qualità degli alimenti.
-*/
-
-const targets=[.25,.45,.30];
-
-energy.forEach((value,i)=>{
-const difference=Math.abs(value/total-targets[i]);
-
-const level=difference<=.10?
-'ottimo':difference<=.20?'buono':'scarso';
-
-const row=document.createElement('div');
-row.className='row';
-
-const label=document.createElement('strong');
-label.textContent=names[i];
-
-const badge=document.createElement('span');
-badge.className='rating '+level;
-badge.textContent=level.toUpperCase();
-
-row.append(label,badge);
-
-const track=document.createElement('div');
-track.className='track '+level;
-
-for(let j=0;j<3;j++){
-track.append(document.createElement('i'));
-}
-
-box.append(row,track);
-});
+ const box=q(container);if(!box)return;box.replaceChildren();
+ const title=document.createElement('p');title.className='fx21-macro-title';title.textContent='Ripartizione energetica stimata';box.append(title);
+ if(t.unknown){const msg=document.createElement('p');msg.className='fx21-note';msg.textContent='Percentuali non disponibili: uno o più alimenti non hanno dati completi.';box.append(msg);return;}
+ const values=[t.protein*4,t.carbs*4,t.fat*9];
+ const sum=values.reduce((a,b)=>a+b,0);
+ if(!(sum>0)){const msg=document.createElement('p');msg.className='fx21-note';msg.textContent='Aggiungi alimenti per vedere le percentuali indicative.';box.append(msg);return;}
+ const names=['Proteine','Carboidrati','Grassi'];
+ const colors=['#b7fa32','#f3c94e','#55c9e8'];
+ values.forEach((v,i)=>{
+  const pct=Math.round(v/sum*100);
+  const line=document.createElement('div');line.className='fx21-macro';
+  const head=document.createElement('div');head.className='fx21-macro-head';
+  const label=document.createElement('span');label.textContent=names[i];
+  const amount=document.createElement('strong');amount.textContent='≈ '+pct+'%';
+  head.append(label,amount);
+  const bar=document.createElement('div');bar.className='fx21-macro-track';
+  const fill=document.createElement('i');fill.style.width=pct+'%';fill.style.background=colors[i];bar.append(fill);
+  line.append(head,bar);box.append(line);
+ });
 }
 
 function renderBasket(){
@@ -1078,6 +988,7 @@ return;
 const t=foodTotals(basket);
 
 const entry={
+id:'fx21-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
 name:q('mealType').value,
 date:day(),
 isoDate:isoDay(),
@@ -1091,7 +1002,7 @@ if(save('meals',next)){
 meals=next;
 basket=[];
 render();
-alert('Pasto salvato!');
+if(typeof fx21Tab==='function')fx21Tab('today');
 }
 }
 
@@ -1163,7 +1074,13 @@ render();
 }
 };
 
-box.append(b);
+const repeat=document.createElement('button');repeat.type='button';repeat.className='secondary';repeat.textContent='↻ Ripeti pasto';repeat.onclick=()=>{
+ if(!Array.isArray(m.items)||!m.items.length){alert('Questo pasto non contiene alimenti riutilizzabili.');return;}
+ basket=m.items.map(f=>({...f}));
+ q('mealType').value=['Colazione','Pranzo','Cena','Spuntino'].includes(m.name)?m.name:'Pranzo';
+ renderBasket();fx21Tab('add');
+};
+const actions=document.createElement('div');actions.className='fx21-diary-actions';actions.append(repeat,b);box.append(actions);
 q('diary').append(box);
 });
 }
@@ -1373,6 +1290,7 @@ c=>`${c.date} · ${c.name}`);
 graph();
 renderBasket();
 renderDiary();
+if(typeof fx21RenderToday==='function')fx21RenderToday();
 coach();
 }
 
@@ -1426,6 +1344,47 @@ Object.keys(localStorage)
 location.reload();
 }
 }
+
+
+function fx21Tab(tab,scroll=true){
+ ['today','add','history'].forEach(id=>{
+  const el=q('fx21-'+id);if(el)el.hidden=id!==tab;
+  const btn=document.querySelector('[data-fx21tab="'+id+'"]');if(btn){btn.classList.toggle('active',id===tab);btn.setAttribute('aria-pressed',String(id===tab));}
+ });
+ if(tab==='today')fx21RenderToday();
+ if(tab==='history')renderDiary();
+ if(scroll){const el=q('food');if(el)el.scrollIntoView({block:'start',behavior:'smooth'});}
+}
+function fx21NewMeal(type){
+ if(type)q('mealType').value=type;
+ fx21MealTypeChanged();fx21Tab('add');
+ const search=q('foodSearch');if(search)search.focus({preventScroll:true});
+}
+function fx21MealTypeChanged(){
+ const val=q('mealType').value;
+ document.querySelectorAll('[data-fx21meal]').forEach(b=>b.classList.toggle('active',b.dataset.fx21meal===val));
+}
+function fx21RenderToday(){
+ const target=q('fx21-today-list');if(!target)return;target.replaceChildren();
+ const types=[['Colazione','☕'],['Pranzo','🍽'],['Cena','🌙'],['Spuntino','🍎']];
+ for(const [type,emoji] of types){
+  const matching=meals.filter(m=>m.date===day()&&m.name===type);
+  const row=document.createElement('div');row.className='fx21-meal-row';
+  const icon=document.createElement('span');icon.className='fx21-meal-emoji';icon.textContent=emoji;
+  const info=document.createElement('div');info.className='fx21-meal-info';
+  const label=document.createElement('strong');label.textContent=type;
+  const sub=document.createElement('small');sub.textContent=matching.length?matching.length+' registrazione/i':'Nessun alimento registrato';
+  info.append(label,sub);
+  const kcal=document.createElement('span');kcal.className='fx21-meal-kcal';kcal.textContent=matching.length?'≈ '+Math.round(matching.reduce((a,m)=>a+(Number(m.calories)||0),0))+' kcal':'+';
+  const button=document.createElement('button');button.type='button';button.className='fx21-meal-button';button.setAttribute('aria-label','Aggiungi '+type);button.onclick=()=>fx21NewMeal(type);
+  button.append(icon,info,kcal);row.append(button);target.append(row);
+ }
+}
+const fx21Types=q('fx21-quick-types');
+if(fx21Types){['Colazione','Pranzo','Cena','Spuntino'].forEach(type=>{
+ const btn=document.createElement('button');btn.type='button';btn.className='fx21-chip';btn.textContent=type;btn.dataset.fx21meal=type;
+ btn.onclick=()=>{q('mealType').value=type;fx21MealTypeChanged();};fx21Types.append(btn);
+});fx21MealTypeChanged();}
 
 q('diaryDate').value=isoDay();
 
@@ -4493,5 +4452,16 @@ nav button.active{color:#b7fa32}
  const active=nav.querySelector('button.active');if(active)active.setAttribute('aria-current','page');
 })();
 </script>
+
+<!-- FITNEX 2.1 - DIETA SMART -->
+<style id="fx21-style">
+#food.fx21-diet{--fx21-lime:#b7fa32;color:#f2f5ef}#food.fx21-diet .fx21-title{display:flex;justify-content:space-between;align-items:center;margin:10px 0 18px;gap:12px}#food.fx21-diet .fx21-title h1{margin:4px 0;font-size:32px}#food.fx21-diet .fx21-title p{color:#a7b3a5;margin:4px 0;font-size:14px}#food.fx21-diet .fx21-title small{color:var(--fx21-lime);letter-spacing:1.2px;font-size:11px}#food .fx21-title-icon{border:1px solid #4e6d30;border-radius:16px;padding:12px;color:var(--fx21-lime);font-size:28px;background:#1a2717}
+#food .fx21-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 17px}#food .fx21-tab{border:1px solid #39483a;border-radius:13px;background:#161c17;color:#bbc4b9;padding:12px 5px;font-weight:700;font-size:13px}#food .fx21-tab.active{background:#263b1b;border-color:#a8e92c;color:#b7fa32}
+#food .fx21-panel[hidden]{display:none!important}#food .card{background:#171f18;border:1px solid #364a32;border-radius:20px;padding:17px;margin:0 0 15px}#food .fx21-summary{background:linear-gradient(135deg,#1d2b1c,#111713)}#food .fx21-summary-head{display:flex;align-items:center;justify-content:space-between;gap:7px;font-weight:700}#food .fx21-summary-head small{color:#b7fa32}#food .fx21-kcal{display:flex;align-items:baseline;gap:10px;margin:12px 0}#food .fx21-kcal strong{font-size:32px;color:#b7fa32}#food .fx21-kcal span{font-size:13px;color:#adb9ab}#food #target{font-size:13px;color:#aab8a7;margin:4px 0 15px}#food .fx21-summary>small{display:block;color:#9da99c;font-size:11px;line-height:1.5;margin-top:12px}
+#food .fx21-macro-title{font-size:12px;color:#b8c2b5;margin:10px 0}#food .fx21-macro{margin:10px 0}#food .fx21-macro-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}#food .fx21-macro-head strong{font-size:14px}#food .fx21-macro-track{height:8px;background:#343c37;border-radius:8px;overflow:hidden}#food .fx21-macro-track i{height:100%;display:block;border-radius:8px}#food .fx21-note{font-size:12px;color:#b7c1b4}
+#food .fx21-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}#food .fx21-heading h2{margin:0;font-size:19px}#food .fx21-small-primary{background:#b7fa32;color:#142010;border-radius:11px;padding:10px 13px;font-size:13px;font-weight:800}#food .fx21-meal-row{border-bottom:1px solid #344332}#food .fx21-meal-row:last-child{border-bottom:0}#food .fx21-meal-button{width:100%;display:flex;align-items:center;gap:11px;background:transparent;color:#fff;text-align:left;padding:13px 0;min-height:62px}#food .fx21-meal-emoji{font-size:25px;flex-shrink:0}#food .fx21-meal-info{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}#food .fx21-meal-info strong{font-size:15px}#food .fx21-meal-info small{color:#9eac9d;font-size:11px}#food .fx21-meal-kcal{font-size:13px;color:#b7fa32;white-space:nowrap}
+#food .fx21-chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 12px}#food .fx21-chip{background:#212b20;border:1px solid #3c5036;border-radius:999px;color:#d4dfd0;padding:9px 11px;font-size:12px;white-space:nowrap}#food .fx21-chip.active{background:#b7fa32;color:#10200c;font-weight:800}#food .fx21-total{display:flex;align-items:center;justify-content:space-between;margin:12px 0}#food .fx21-total strong{font-size:24px;color:#b7fa32}#food .fx21-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:15px}#food .fx21-actions button{margin:0;min-height:48px}#food .fx21-filters{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:9px 0}#food .fx21-filters select{min-width:0}#food .fx21-filters button{font-size:11px;padding:10px}#food #foodSearch{margin-top:8px}#food .food-card{background:#111812;border:1px solid #364b32;padding:8px;border-radius:14px}#food .food-image{background:#263427;height:110px}#food .food-name{font-size:13px;min-height:33px}#food .food-kcal{font-size:11px;margin:7px 0}#food .food-card button{min-height:39px;font-size:12px;padding:7px 4px}#food .fx21-catalog>small{display:block;margin:10px 0;color:#9eaa9b;font-size:11px}#food .fx21-more{width:100%;margin-top:10px}#food .fx21-custom summary{font-weight:750;color:#b7fa32;cursor:pointer}#food .fx21-custom form{margin-top:14px}#food #basket .entry{padding:10px 0}#food #basket .entry .row{flex-wrap:wrap}#food #basket input[type=number]{width:75px}#food .fx21-diary-actions{display:flex;gap:8px;flex-wrap:wrap}#food .fx21-diary-actions button{font-size:12px;min-height:40px}#food .fx21-diary-actions .danger{background:#4b2222;color:#fff}#food button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:370px){#food .fx21-summary{padding:12px}#food .fx21-filters{grid-template-columns:1fr}#food .fx21-title h1{font-size:27px}}
+</style>
 </body>
 </html>
